@@ -17,15 +17,15 @@ Greenfield repo: no application code exists, only a README and the OpenSpec scaf
 
 ## Decisions
 
-**Zero-build, hand-written ES modules.**
-`index.html` + `main.js` + a few small modules (`sim.js`, `scope.js`, `chip.js`, `audio.js`, `style.css`) loaded via `<script type="module">`.
-*Why not Vite/a framework:* the state model is one small object updated per frame; a reactive framework adds a toolchain for no benefit. *Why not a single giant file:* ES modules are native to the browser even over `file://`, and separate files keep the sim math hackable for novices reading the repo.
+**Zero-build, hand-written classic scripts.**
+`index.html` + `main.js` + a few small plain-JavaScript files (`sim.js`, `scope.js`, `chip.js`, `audio.js`, `style.css`) loaded via classic `<script src>` tags in dependency order (`sim.js`, `scope.js`, `chip.js`, `audio.js`, then `main.js` last), each exposing its small API as a single global (e.g., `Sim`, `Scope`, `Chip`, `SirenAudio`) that `main.js` wires together.
+*Why not Vite/a framework:* the state model is one small object updated per frame; a reactive framework adds a toolchain for no benefit. *Why not a single giant file:* separate files keep the sim math hackable for novices reading the repo. *Why not ES modules:* `<script type="module">` is CORS-blocked when the page is opened from `file://` in Chrome-based browsers (Firefox blocks module imports there too), which would break the open-from-disk requirement; classic script tags work everywhere with no build step.
 
 **Analytic simulation, not numeric integration.**
 Compute the capacitor voltage analytically from the exponential charge/discharge equations against the phase of the current cycle:
-- charging: `Vc(t) = Vcc - (Vcc - V1/3) * e^(-t / ((R1+R2) * C))`
+- charging: `Vc(t) = Vcc - (Vcc - Vcc/3) * e^(-t / ((R1+R2) * C))` (cap charges through R1+R2)
 - discharging: `Vc(t) = (2/3 Vcc) * e^(-t / (R2 * C))`
-When a voltage step from `requestAnimationFrame` would cross a threshold, clamp to the threshold, flip the output state, and carry the remaining time into the next sub-cycle. This survives arbitrary frame rates and slow oscillations (a 0.1 Hz blink still shows correct phase minutes in) without accumulating drift.
+When a voltage step from `requestAnimationFrame` would cross a threshold, clamp to the threshold, flip the output state, and carry the remaining time into the next sub-cycle. This survives arbitrary frame rates and slow oscillations (a 0.1 Hz blink still shows correct phase minutes in) without accumulating drift. With these equations the crossings sit at `t = ln(2) * (R1+R2) * C` (charging) and `t = ln(2) * R2 * C` (discharging), so the emergent period is `ln(2) * (R1+2R2) * C`, matching the `f = 1.44 / ((R1 + 2*R2) * C)` readout the specs require.
 *Alternative rejected:* fixed dt steps (drifts, or needs catch-up loops).
 
 **SVG for the circuit/chip diagram, Canvas for the scope traces.**
@@ -43,7 +43,7 @@ The sim exposes `state(t)` where `t` is sim time; a parameter change re-phases p
 - [Very low frequencies demand long traces] -> the scope shows a fixed time window (a few periods) and rescales its time axis to the current frequency, rather than scrolling at real-time rate for 0.1 Hz
 - [Very high frequencies alias in the display] -> the scope is a teaching tool; when periods fall below the pixel clock the trace degrades gracefully (fast toggling looks fast), readouts stay exact
 - [Browser tab throttling pauses `requestAnimationFrame`] -> on resume, recompute sim time from `performance.now()` deltas with a cap (e.g., skip at most a few seconds), so the trace resumes consistently
-- [`file://` restriction bugs] -> no fetch/XHR of local assets at runtime; everything inlined or referenced relatively
+- [`file://` restriction bugs] -> no fetch/XHR of local assets at runtime and no ES module scripts (`type="module"` is CORS-blocked from `file://`); all scripts are classic tags with relative `src`, all extras inlined
 
 ## Migration Plan
 
