@@ -4,8 +4,8 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 
 ## 1. Test harness
 
-- [ ] 1.1 Create `tests/load.js` that takes a list of classic script files, evaluates them in dependency order in a `node:vm` sandbox seeded with minimal browser stubs (`window`, `document`, canvas, `AudioContext`), Node built-ins only; verify with a placeholder test loading a tiny fixture script that sets a global, and that `node --test tests/` passes
-- [ ] 1.2 Prove the red signal works: add a temporary test asserting a global that does not exist, verify `node --test tests/` fails with a clear error, then delete it and verify the suite is green again
+- [x] 1.1 Create `tests/load.js` that takes a list of classic script files, evaluates them in dependency order in a `node:vm` sandbox seeded with minimal browser stubs (`window`, `document`, canvas, `AudioContext`), Node built-ins only; verify with a placeholder test loading a tiny fixture script that sets a global, and that `node --test tests/` passes
+- [x] 1.2 Prove the red signal works: add a temporary test asserting a global that does not exist, verify `node --test tests/` fails with a clear error, then delete it and verify the suite is green again
 
 ## 2. Page shell and styling
 

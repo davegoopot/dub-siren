@@ -1,0 +1,144 @@
+'use strict';
+
+// Zero-dependency loader for the classic script files the page ships.
+// Each file listed is evaluated in order inside a `node:vm` sandbox seeded
+// with minimal browser stubs, so tests exercise the exact files the
+// browser loads. Node built-ins only.
+
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+function makeParamStub() {
+  return {
+    value: 0,
+    setValueAtTime() {},
+    setTargetAtTime() {},
+    linearRampToValueAtTime() {},
+  };
+}
+
+function makeElementStub() {
+  return {
+    style: {},
+    dataset: {},
+    textContent: '',
+    innerHTML: '',
+    children: [],
+    classList: {
+      add() {},
+      remove() {},
+      toggle() {},
+      contains() { return false; },
+    },
+    addEventListener() {},
+    removeEventListener() {},
+    setAttribute() {},
+    getAttribute() { return null; },
+    removeAttribute() {},
+    appendChild(child) { this.children.push(child); return child; },
+    removeChild() {},
+    getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; },
+  };
+}
+
+function makeCanvasStub() {
+  const context2d = {
+    lineWidth: 1,
+    strokeStyle: '',
+    fillStyle: '',
+    font: '',
+    clearRect() {},
+    fillRect() {},
+    strokeRect() {},
+    beginPath() {},
+    moveTo() {},
+    lineTo() {},
+    arc() {},
+    rect() {},
+    stroke() {},
+    fill() {},
+    closePath() {},
+    save() {},
+    restore() {},
+    scale() {},
+    translate() {},
+    setLineDash() {},
+    fillText() {},
+    createLinearGradient() { return { addColorStop() {} }; },
+  };
+  const canvas = Object.assign(makeElementStub(), {
+    width: 300,
+    height: 150,
+    getContext(kind) { return kind === '2d' ? context2d : null; },
+  });
+  context2d.canvas = canvas;
+  return canvas;
+}
+
+class StubAudioContext {
+  constructor() {
+    this.currentTime = 0;
+    this.state = 'suspended';
+    this.destination = makeElementStub();
+  }
+  createOscillator() {
+    return {
+      type: 'sine',
+      frequency: makeParamStub(),
+      connect(node) { return node; },
+      start() {},
+      stop() {},
+    };
+  }
+  createGain() {
+    return {
+      gain: makeParamStub(),
+      connect(node) { return node; },
+      disconnect() {},
+    };
+  }
+  resume() {
+    this.state = 'running';
+    return Promise.resolve();
+  }
+}
+
+function makeDocumentStub() {
+  return {
+    getElementById() { return makeElementStub(); },
+    querySelector() { return makeElementStub(); },
+    querySelectorAll() { return []; },
+    createElement(tag) { return tag === 'canvas' ? makeCanvasStub() : makeElementStub(); },
+    createElementNS() { return makeElementStub(); },
+    addEventListener() {},
+    body: makeElementStub(),
+  };
+}
+
+// Evaluates classic script files in the given (dependency) order inside a
+// browser-like sandbox and returns the sandbox object, whose properties are
+// the globals the loaded scripts created.
+function loadScripts(files, options) {
+  const root = (options && options.root) || process.cwd();
+  const sandbox = {
+    console,
+    performance: { now: () => Date.now() },
+    setTimeout,
+    clearTimeout,
+    requestAnimationFrame() { return 0; },
+    cancelAnimationFrame() {},
+    document: makeDocumentStub(),
+    AudioContext: StubAudioContext,
+  };
+  sandbox.window = sandbox;
+  sandbox.self = sandbox;
+  vm.createContext(sandbox);
+  for (const file of files) {
+    const source = fs.readFileSync(path.resolve(root, file), 'utf8');
+    vm.runInContext(source, sandbox, { filename: file });
+  }
+  return sandbox;
+}
+
+module.exports = { loadScripts };
