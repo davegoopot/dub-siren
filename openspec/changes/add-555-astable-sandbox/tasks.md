@@ -1,32 +1,48 @@
 # Tasks
 
-## 1. Page shell and styling
+Every behavior below is built one red-green-refactor cycle at a time: write the smallest failing test that expresses the next behavior, run `node --test tests/` and watch it fail (red), write the minimal code that makes it pass (green), refactor to remove duplication, and keep the whole suite green before moving on. The task list doubles as the test list: when a cycle reveals a missing behavior, add it here before implementing it. Tasks marked (manual) verify something a headless runner cannot see; they still come after their driving logic is green.
 
-- [ ] 1.1 Create `index.html` with layout regions (controls, chip diagram, scope, readouts, audio toggle) and `style.css`; verify the page opens from `file://` with no console errors and a sensible layout
+## 1. Test harness
 
-## 2. Simulation engine
+- [ ] 1.1 Create `tests/load.js` that takes a list of classic script files, evaluates them in dependency order in a `node:vm` sandbox seeded with minimal browser stubs (`window`, `document`, canvas, `AudioContext`), Node built-ins only; verify with a placeholder test loading a tiny fixture script that sets a global, and that `node --test tests/` passes
+- [ ] 1.2 Prove the red signal works: add a temporary test asserting a global that does not exist, verify `node --test tests/` fails with a clear error, then delete it and verify the suite is green again
 
-- [ ] 2.1 Implement `sim.js` astable engine: analytic charge/discharge between 1/3 and 2/3 Vcc with threshold-crossing clamping and re-phasing on parameter change; verify frequency/duty readouts match `f = 1.44/((R1+2R2)C)` and `D = (R1+R2)/(R1+2R2)` for several R/C combinations via a quick console check
-- [ ] 2.2 Add R1, R2, C, Vcc sliders in `main.js` wired to the sim; verify dragging any slider updates frequency/duty readouts immediately without restarting the sim
+## 2. Page shell and styling
 
-## 3. Waveform display
+- [ ] 2.1 Create `index.html` with layout regions (controls, chip diagram, scope, readouts, audio toggle) and `style.css`, with classic `<script src>` tags in dependency order; verify the page opens from `file://` with no console errors and a sensible layout (manual)
 
-- [ ] 3.1 Implement `scope.js` canvas rendering of capacitor voltage and output traces with 1/3 and 2/3 Vcc reference lines and a window scaled to a few periods; verify the cap trace visibly bounces between the reference lines in sync with the output
-- [ ] 3.2 Add the LED indicator lit while output is high; verify a slow (>0.5 s period) setup produces a visible blink and readouts still show the true frequency
-- [ ] 3.3 Implement the SVG chip diagram (`chip.js`) as a black box with 8 pins labeled with standard and plain-language names; verify all pins render matching the datasheet pinout order
+## 3. Simulation engine
 
-## 4. See-inside view
+- [ ] 3.1 Red then green: test that for R1=1k, R2=100k, C=10uF the sim reports approximately 0.7164 Hz (the spec scenario); watch it fail because `sim.js` has no frequency API, then implement the minimal `f = 1.44 / ((R1+2R2)C)` in `sim.js` and re-run to green
+- [ ] 3.2 Red then green: test duty `D = (R1+R2)/(R1+2R2)` for several R/C pairs including the ~0.50 spec scenario; then the minimal implementation to pass
+- [ ] 3.3 Red then green: test that charging from Vcc/3 reaches 2/3 Vcc exactly at `t = ln(2)*(R1+R2)C` and discharging from 2/3 Vcc reaches Vcc/3 exactly at `t = ln(2)*R2*C`; implement the two exponential equations
+- [ ] 3.4 Red then green: test a full sampled period - output high for `ln(2)*(R1+R2)C`, low for `ln(2)*R2*C`, in that order, cap voltage always within [Vcc/3, 2/3 Vcc]; implement the phase machine with threshold-crossing clamping and sub-cycle time carry
+- [ ] 3.5 Red then green: test that changing R1/R2/C mid-cycle re-phases proportionally instead of resetting (sim time decoupled); implement re-phasing
+- [ ] 3.6 Red then green: test degenerate-but-legal values (R2 -> 0, R1 -> 0, extreme C) produce finite frequency and bounded voltages with no NaN; add guards as each failure reveals one
+- [ ] 3.7 Add R1, R2, C, Vcc sliders in `main.js` wired to the sim with live frequency/duty readouts; verify dragging any slider updates the readouts immediately without restarting the sim (manual) and the suite stays green
 
-- [ ] 4.1 Add the "See inside" toggle revealing internal comparators, SR flip-flop, and discharge transistor, state-colored per frame; verify internals animate in sync with the cap trace at a slow frequency and hide again when toggled off
+## 4. Waveform display
 
-## 5. Audio feedback
+- [ ] 4.1 Red then green: test the pure window-scaling function - the time window spans a fixed few periods of the current frequency and adapts when frequency changes; minimal implementation
+- [ ] 4.2 Implement `scope.js` canvas rendering of cap voltage and output traces with 1/3 and 2/3 Vcc reference lines sized by 4.1's window; verify the cap trace visibly bounces between the reference lines in sync with the output (manual)
+- [ ] 4.3 Add the LED indicator lit while output is high; verify a slow (>0.5 s period) setup produces a visible blink and readouts still show the true frequency (manual)
+- [ ] 4.4 Red then green: test the pin data - 8 pins in datasheet order (GND, TRIG, OUT, RESET, CTRL, THRES, DISCH, VCC), each with a standard and plain-language name; implement `chip.js` pin data to pass
+- [ ] 4.5 Implement `chip.js` SVG chip diagram as a black box rendering the pin data; verify all pins render matching the datasheet pinout order (manual)
 
-- [ ] 5.1 Implement `audio.js`: single OscillatorNode created on first unmute, muted by default, frequency tracking the sim with clamping to 20 Hz–20 kHz; verify no sound on load, tone starts only after unmute, and pitch follows slider changes while the readout shows the unclamped value
+## 5. See-inside view
 
-## 6. Integration and delivery
+- [ ] 5.1 Red then green: test the internals derivation - threshold comparator trips above 2/3 Vcc, trigger comparator below 1/3 Vcc, flip-flop follows the output arc, discharge transistor conducts exactly during discharge; implement as pure functions
+- [ ] 5.2 Add the "See inside" toggle revealing comparators, SR flip-flop, and discharge transistor, state-colored per frame from 5.1's derivations; verify internals animate in sync with the cap trace at a slow frequency and hide when toggled off (manual)
 
-- [ ] 6.1 Exercise the full page end to end (file:// and a served static copy): adjust all sliders across extreme values, toggle see-inside, toggle audio, confirm no console errors; verify each spec scenario in `specs/*/spec.md` is observably satisfied
-- [ ] 6.2 Update README with what the tool is, how to run it locally, and GitHub Pages deployment note; verify instructions work as written
+## 6. Audio feedback
+
+- [ ] 6.1 Red then green: test the audible clamp - below 20 Hz maps to 20, above 20 kHz maps to 20000, in-range values pass through; minimal implementation
+- [ ] 6.2 Implement `audio.js`: single OscillatorNode created on first unmute, muted by default, retuned via `setTargetAtTime` from the clamp; verify no sound on load, tone starts only after unmute, and pitch follows slider changes while the readout shows the unclamped value (manual)
+
+## 7. Integration and delivery
+
+- [ ] 7.1 Exercise the full page end to end (file:// and a served static copy): adjust all sliders across extremes, toggle see-inside, toggle audio, confirm no console errors; verify `node --test tests/` is fully green and each scenario in `specs/*/spec.md` is observably satisfied
+- [ ] 7.2 Update README with what the tool is, how to run it locally, how to run the tests (`node --test tests/`), and a GitHub Pages deployment note; verify instructions work as written
 
 ## Workflow follow-up
 

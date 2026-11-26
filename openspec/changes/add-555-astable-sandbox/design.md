@@ -38,12 +38,21 @@ Readouts always show the true `f = 1.44 / ((R1 + 2*R2) * C)`; the tone is clampe
 **Simulation time decoupled from wall time.**
 The sim exposes `state(t)` where `t` is sim time; a parameter change re-phases proportionally so the user sees continuity rather than a reset.
 
+**Behavior lands test-first, one red-green-refactor cycle at a time.**
+The task list doubles as the test list: one smallest failing test per behavior, watch it fail, write the minimal code that makes it pass, refactor to remove duplication, and keep the suite green before starting the next cycle. Cycles are ordered so each one needs only what earlier cycles proved; a cycle that reveals a missing behavior adds it to the task list before it is implemented.
+*Alternative rejected:* writing the implementation first and adding tests after does not prove the tests can fail, and leaves the analytic math unexercised while it is being written.
+
+**Zero-dependency harness: `node --test` plus a sandboxed loader for the classic scripts.**
+`tests/load.js` reads the classic script files in dependency order and evaluates them in a `node:vm` context seeded with minimal browser stubs (`window`, `document`, canvas, `AudioContext`), so the exact files the browser loads are exercised headlessly via `node --test tests/`, using Node built-ins only. Browser-only properties (layout, animation sync, actual sound) stay manually verified in the integration tasks.
+*Why not jsdom/Vitest/Playwright:* each adds dependencies or a toolchain, breaking the zero-dependency, zero-build posture; the sim and the pure derivations (window scaling, pin data, internals state, the audible clamp) are small enough for Node built-ins.
+
 ## Risks / Trade-offs
 
 - [Very low frequencies demand long traces] -> the scope shows a fixed time window (a few periods) and rescales its time axis to the current frequency, rather than scrolling at real-time rate for 0.1 Hz
 - [Very high frequencies alias in the display] -> the scope is a teaching tool; when periods fall below the pixel clock the trace degrades gracefully (fast toggling looks fast), readouts stay exact
 - [Browser tab throttling pauses `requestAnimationFrame`] -> on resume, recompute sim time from `performance.now()` deltas with a cap (e.g., skip at most a few seconds), so the trace resumes consistently
 - [`file://` restriction bugs] -> no fetch/XHR of local assets at runtime and no ES module scripts (`type="module"` is CORS-blocked from `file://`); all scripts are classic tags with relative `src`, all extras inlined
+- [Top-level DOM access would break headless loading] -> sim.js, scope.js, chip.js, and audio.js expose init functions called by main.js rather than touching the DOM at load time; main.js stays under manual end-to-end coverage
 
 ## Migration Plan
 
