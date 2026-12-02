@@ -1,0 +1,161 @@
+/* 555 Astable Sandbox — hand-written, zero dependencies. */
+
+:root {
+  --bg: #101014;
+  --panel: #1a1a22;
+  --ink: #e8e6e3;
+  --muted: #9a97a0;
+  --line: #34323e;
+  --accent: #ff5533;   /* LED red */
+  --accent-dim: #4a1610;
+  --teal: #2fd6c3;     /* cap trace */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.masthead { padding: 1.25rem 1.5rem 0.25rem; }
+.masthead h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.02em; }
+.tagline { margin: 0.25rem 0 0; color: var(--muted); }
+
+.layout {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 1.5rem 2rem;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  grid-template-areas:
+    "controls scope"
+    "chip     scope"
+    "readouts scope";
+}
+.controls { grid-area: controls; }
+.chip { grid-area: chip; }
+.scope { grid-area: scope; }
+.readouts { grid-area: readouts; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.9rem 1rem 1rem;
+}
+.panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* Sliders */
+.slider-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 4.5rem;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+.slider-row .unit { color: var(--muted); }
+.slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--teal);
+}
+.slider-row output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* Toggles */
+.toggles {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.9rem;
+}
+.toggle { display: inline-flex; gap: 0.4rem; align-items: center; cursor: pointer; }
+button {
+  font: inherit;
+  background: var(--accent-dim);
+  color: var(--ink);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+}
+button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #160b08;
+}
+
+/* Chip view and LED */
+.chip-view {
+  min-height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.placeholder { color: var(--muted); font-style: italic; margin: 0; }
+.led-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.led {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  transition: background 60ms linear, box-shadow 60ms linear;
+}
+.led.lit {
+  background: var(--accent);
+  box-shadow: 0 0 10px 2px rgba(255, 85, 51, 0.7);
+}
+.led-label { color: var(--muted); font-size: 0.85rem; }
+
+/* Scope */
+#scope {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #0c0c10;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+/* Readouts */
+.readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.readout-label { color: var(--muted); }
+.readout-value {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 1.35rem;
+}
+
+/* Narrow screens */
+@media (max-width: 880px) {
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "controls"
+      "scope"
+      "chip"
+      "readouts";
+  }
+}

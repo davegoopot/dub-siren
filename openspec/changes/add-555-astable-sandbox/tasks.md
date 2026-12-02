@@ -9,7 +9,7 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 
 ## 2. Page shell and styling
 
-- [ ] 2.1 Create `index.html` with layout regions (controls, chip diagram, scope, readouts, audio toggle) and `style.css`, with classic `<script src>` tags in dependency order; verify the page opens from `file://` with no console errors and a sensible layout (manual)
+- [x] 2.1 Create `index.html` with layout regions (controls, chip diagram, scope, readouts, audio toggle) and `style.css`, with classic `<script src>` tags in dependency order; verify the page opens from `file://` with no console errors and a sensible layout (manual)
 
 ## 3. Simulation engine
 
