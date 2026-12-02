@@ -14,7 +14,7 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 ## 3. Simulation engine
 
 - [x] 3.1 Red then green: test that for R1=1k, R2=100k, C=10uF the sim reports approximately 0.7164 Hz (the spec scenario); watch it fail because `sim.js` has no frequency API, then implement the minimal `f = 1.44 / ((R1+2R2)C)` in `sim.js` and re-run to green
-- [ ] 3.2 Red then green: test duty `D = (R1+R2)/(R1+2R2)` for several R/C pairs including the ~0.50 spec scenario; then the minimal implementation to pass
+- [x] 3.2 Red then green: test duty `D = (R1+R2)/(R1+2R2)` for several R/C pairs including the ~0.50 spec scenario; then the minimal implementation to pass
 - [ ] 3.3 Red then green: test that charging from Vcc/3 reaches 2/3 Vcc exactly at `t = ln(2)*(R1+R2)C` and discharging from 2/3 Vcc reaches Vcc/3 exactly at `t = ln(2)*R2*C`; implement the two exponential equations
 - [ ] 3.4 Red then green: test a full sampled period - output high for `ln(2)*(R1+R2)C`, low for `ln(2)*R2*C`, in that order, cap voltage always within [Vcc/3, 2/3 Vcc]; implement the phase machine with threshold-crossing clamping and sub-cycle time carry
 - [ ] 3.5 Red then green: test that changing R1/R2/C mid-cycle re-phases proportionally instead of resetting (sim time decoupled); implement re-phasing

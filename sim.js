@@ -10,3 +10,8 @@ var Sim = {};
 Sim.frequency = function (r1, r2, c) {
   return 1.44 / ((r1 + 2 * r2) * c);
 };
+
+// Duty cycle (high time / period): D = (R1 + R2) / (R1 + 2*R2), independent of C
+Sim.duty = function (r1, r2) {
+  return (r1 + r2) / (r1 + 2 * r2);
+};
