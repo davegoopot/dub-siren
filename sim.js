@@ -36,6 +36,7 @@ Sim.create = function (params) {
   const p = { r1: params.r1, r2: params.r2, c: params.c, vcc: params.vcc };
   let phaseStart = 0; // sim time at which the current sub-cycle began
   let out = 1;        // starts charging (cap at Vcc/3, output high)
+  let tNow = 0;       // last sim time sampled
 
   function dur() {
     return out ? Math.log(2) * (p.r1 + p.r2) * p.c  // charge: ln(2)*(R1+R2)C
@@ -47,11 +48,23 @@ Sim.create = function (params) {
       phaseStart += dur();
       out = out ? 0 : 1;
     }
+    tNow = t;
     const dt = t - phaseStart;
     const vc = out ? Sim.vcCharging(dt, p.vcc, p.r1, p.r2, p.c)
                    : Sim.vcDischarging(dt, p.vcc, p.r2, p.c);
     return { t, out, vc };
   }
 
-  return { state };
+  // Re-phase proportionally on a parameter change: keep the position
+  // fraction within the current sub-cycle. Because each sub-cycle spans
+  // exactly ln(2) time constants, the same fraction maps to the same cap
+  // voltage, so vc and the output stay continuous while future crossings
+  // use the new timing.
+  function set(changed) {
+    const frac = (tNow - phaseStart) / dur();
+    Object.assign(p, changed);
+    phaseStart = tNow - frac * dur();
+  }
+
+  return { state, set };
 };

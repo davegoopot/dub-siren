@@ -66,3 +66,26 @@ test('full sampled period: high for ln(2)(R1+R2)C then low for ln(2)R2C, cap bou
     else assert.equal(s.out, 0, `out should be low at t=${t} (period=${period})`);
   }
 });
+
+test('mid-cycle parameter change re-phases proportionally, not a reset', () => {
+  const sandbox = loadScripts(['sim.js']);
+  const r1 = 1000, r2 = 100000, c = 0.00001, vcc = 9;
+  const sim = sandbox.Sim.create({ r1, r2, c, vcc });
+  const tHigh = Math.log(2) * (r1 + r2) * c;
+  const t = 0.4 * tHigh; // 40% into the charge phase
+
+  const before = sim.state(t);
+  assert.equal(before.out, 1);
+
+  sim.set({ r2: 200000 }); // halves the frequency mid-cycle
+
+  const after = sim.state(t); // same sim time
+  assert.equal(after.out, 1, 'output state must not reset on parameter change');
+  assert.ok(Math.abs(after.vc - before.vc) < 1e-9,
+    `cap must be continuous across the change: ${before.vc} -> ${after.vc}`);
+
+  // remaining charge time is (1 - 0.4) of the NEW charge duration
+  const newHigh = Math.log(2) * (r1 + 200000) * c;
+  assert.equal(sim.state(t + 0.6 * newHigh - 1e-9).out, 1, 'still high just before the re-phased crossing');
+  assert.equal(sim.state(t + 0.6 * newHigh + 1e-6).out, 0, 'flips at the re-phased crossing');
+});
