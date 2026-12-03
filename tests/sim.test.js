@@ -29,3 +29,23 @@ test('duty D = (R1+R2)/(R1+2R2) across R/C pairs', () => {
     assert.ok(Math.abs(d - duty) < 1e-9, `R1=${r1} R2=${r2}: expected duty ${duty}, got ${d}`);
   }
 });
+
+test('charging from Vcc/3 reaches 2/3 Vcc at t = ln(2)*(R1+R2)C', () => {
+  const sandbox = loadScripts(['sim.js']);
+  const vcc = 9, r1 = 1000, r2 = 100000, c = 0.00001;
+  const t = Math.log(2) * (r1 + r2) * c;
+  const atStart = sandbox.Sim.vcCharging(0, vcc, r1, r2, c);
+  const atCross = sandbox.Sim.vcCharging(t, vcc, r1, r2, c);
+  assert.ok(Math.abs(atStart - vcc / 3) < 1e-9, `charging should start at Vcc/3, got ${atStart}`);
+  assert.ok(Math.abs(atCross - (2 * vcc) / 3) < 1e-9, `expected 2/3 Vcc at t=${t}, got ${atCross}`);
+});
+
+test('discharging from 2/3 Vcc reaches Vcc/3 at t = ln(2)*R2*C', () => {
+  const sandbox = loadScripts(['sim.js']);
+  const vcc = 9, r2 = 100000, c = 0.00001;
+  const t = Math.log(2) * r2 * c;
+  const atStart = sandbox.Sim.vcDischarging(0, vcc, r2, c);
+  const atCross = sandbox.Sim.vcDischarging(t, vcc, r2, c);
+  assert.ok(Math.abs(atStart - (2 * vcc) / 3) < 1e-9, `discharging should start at 2/3 Vcc, got ${atStart}`);
+  assert.ok(Math.abs(atCross - vcc / 3) < 1e-9, `expected Vcc/3 at t=${t}, got ${atCross}`);
+});
