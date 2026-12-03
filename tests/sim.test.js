@@ -49,3 +49,20 @@ test('discharging from 2/3 Vcc reaches Vcc/3 at t = ln(2)*R2*C', () => {
   assert.ok(Math.abs(atStart - (2 * vcc) / 3) < 1e-9, `discharging should start at 2/3 Vcc, got ${atStart}`);
   assert.ok(Math.abs(atCross - vcc / 3) < 1e-9, `expected Vcc/3 at t=${t}, got ${atCross}`);
 });
+
+test('full sampled period: high for ln(2)(R1+R2)C then low for ln(2)R2C, cap bounded', () => {
+  const sandbox = loadScripts(['sim.js']);
+  const r1 = 1000, r2 = 100000, c = 0.00001, vcc = 9;
+  const sim = sandbox.Sim.create({ r1, r2, c, vcc });
+  const tHigh = Math.log(2) * (r1 + r2) * c;
+  const tLow = Math.log(2) * r2 * c;
+  const period = tHigh + tLow;
+  const samples = 240;
+  for (let i = 0; i < samples; i++) {
+    const t = (i * period) / samples;
+    const s = sim.state(t);
+    assert.ok(s.vc >= vcc / 3 - 1e-9 && s.vc <= (2 * vcc) / 3 + 1e-9, `vc out of bounds at t=${t}: ${s.vc}`);
+    if (t < tHigh) assert.equal(s.out, 1, `out should be high at t=${t} (tHigh=${tHigh})`);
+    else assert.equal(s.out, 0, `out should be low at t=${t} (period=${period})`);
+  }
+});
