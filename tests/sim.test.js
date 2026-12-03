@@ -89,3 +89,38 @@ test('mid-cycle parameter change re-phases proportionally, not a reset', () => {
   assert.equal(sim.state(t + 0.6 * newHigh - 1e-9).out, 1, 'still high just before the re-phased crossing');
   assert.equal(sim.state(t + 0.6 * newHigh + 1e-6).out, 0, 'flips at the re-phased crossing');
 });
+
+test('degenerate-but-legal values stay finite, bounded, and NaN-free', () => {
+  const sandbox = loadScripts(['sim.js']);
+  const vcc = 9;
+
+  // R2 -> 0: readouts finite, duty 1, machine terminates, vc bounded
+  assert.ok(Number.isFinite(sandbox.Sim.frequency(1000, 0, 1e-5)), 'frequency must be finite at R2=0');
+  assert.equal(sandbox.Sim.duty(1000, 0), 1, 'duty must be 1 at R2=0');
+  const s0 = sandbox.Sim.create({ r1: 1000, r2: 0, c: 1e-5, vcc });
+  const st0 = s0.state(1.5); // spans ~216 periods; must not hang
+  assert.ok(Number.isFinite(st0.vc) && st0.vc >= vcc / 3 - 1e-9 && st0.vc <= (2 * vcc) / 3 + 1e-9,
+    `vc bounded at R2=0: ${st0.vc}`);
+  assert.equal(st0.out, 1, 'output effectively always high when R2=0');
+
+  // R1 -> 0: charge and discharge share R2, duty 0.5
+  assert.ok(Number.isFinite(sandbox.Sim.frequency(0, 100000, 1e-5)), 'frequency must be finite at R1=0');
+  assert.ok(Math.abs(sandbox.Sim.duty(0, 100000) - 0.5) < 1e-9, 'duty must be 0.5 at R1=0');
+  const s1 = sandbox.Sim.create({ r1: 0, r2: 100000, c: 1e-5, vcc });
+  const period1 = Math.log(2) * (0 + 2 * 100000) * 1e-5;
+  for (let i = 0; i <= 100; i++) {
+    const s = s1.state((i * period1) / 100);
+    assert.ok(Number.isFinite(s.vc) && s.vc >= vcc / 3 - 1e-9 && s.vc <= (2 * vcc) / 3 + 1e-9,
+      `vc bounded at R1=0, sample ${i}: ${s.vc}`);
+  }
+
+  // extreme C: 1 pF (multi-MHz) and 1 F (very slow) both stay finite
+  for (const c of [1e-12, 1]) {
+    assert.ok(Number.isFinite(sandbox.Sim.frequency(1000, 100000, c)), `frequency must be finite at C=${c}`);
+    const s = sandbox.Sim.create({ r1: 1000, r2: 100000, c, vcc });
+    const period = Math.log(2) * (1000 + 2 * 100000) * c;
+    const st = s.state(3 * period); // a few crossings, cheap either way
+    assert.ok(Number.isFinite(st.vc) && st.vc >= vcc / 3 - 1e-9 && st.vc <= (2 * vcc) / 3 + 1e-9,
+      `vc bounded at C=${c}: ${st.vc}`);
+  }
+});

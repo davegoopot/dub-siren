@@ -18,7 +18,7 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 - [x] 3.3 Red then green: test that charging from Vcc/3 reaches 2/3 Vcc exactly at `t = ln(2)*(R1+R2)C` and discharging from 2/3 Vcc reaches Vcc/3 exactly at `t = ln(2)*R2*C`; implement the two exponential equations
 - [x] 3.4 Red then green: test a full sampled period - output high for `ln(2)*(R1+R2)C`, low for `ln(2)*R2*C`, in that order, cap voltage always within [Vcc/3, 2/3 Vcc]; implement the phase machine with threshold-crossing clamping and sub-cycle time carry
 - [x] 3.5 Red then green: test that changing R1/R2/C mid-cycle re-phases proportionally instead of resetting (sim time decoupled); implement re-phasing
-- [ ] 3.6 Red then green: test degenerate-but-legal values (R2 -> 0, R1 -> 0, extreme C) produce finite frequency and bounded voltages with no NaN; add guards as each failure reveals one
+- [x] 3.6 Red then green: test degenerate-but-legal values (R2 -> 0, R1 -> 0, extreme C) produce finite frequency and bounded voltages with no NaN; add guards as each failure reveals one
 - [ ] 3.7 Add R1, R2, C, Vcc sliders in `main.js` wired to the sim with live frequency/duty readouts; verify dragging any slider updates the readouts immediately without restarting the sim (manual) and the suite stays green
 
 ## 4. Waveform display
