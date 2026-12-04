@@ -38,21 +38,55 @@ Sim.create = function (params) {
   let out = 1;        // starts charging (cap at Vcc/3, output high)
   let tNow = 0;       // last sim time sampled
 
+  // Durations of the two sub-cycles, each ln(2) time constants long.
+  function chargeTime() { return Math.log(2) * (p.r1 + p.r2) * p.c; }
+  function dischargeTime() { return Math.log(2) * p.r2 * p.c; }
+
   function dur() {
-    return out ? Math.log(2) * (p.r1 + p.r2) * p.c  // charge: ln(2)*(R1+R2)C
-               : Math.log(2) * p.r2 * p.c;         // discharge: ln(2)*R2*C
+    return out ? chargeTime() : dischargeTime();
   }
 
-  function state(t) {
+  // Pure: which sub-cycle contains time t, counted from the cursor.
+  // Returns that sub-cycle's start time and whether its output is high.
+  // Does not touch the cursor. Searches forward from the cursor, or
+  // backwards when t lies in the past (the scope draws earlier times).
+  function locate(t) {
+    let start = phaseStart;
+    let high = out;
+    if (t < phaseStart) {
+      // walk back through earlier sub-cycles
+      while (t < start) {
+        high = !high;
+        start -= high ? chargeTime() : dischargeTime();
+      }
+      return { start, high };
+    }
+    while (t - start >= (high ? chargeTime() : dischargeTime())) {
+      start += high ? chargeTime() : dischargeTime();
+      high = !high;
+    }
+    return { start, high };
+  }
+
+  // Advance the cursor to time t (never backwards).
+  function advance(t) {
     while (t - phaseStart >= dur()) {
       phaseStart += dur();
       out = out ? 0 : 1;
     }
     tNow = t;
-    const dt = t - phaseStart;
-    const vc = out ? Sim.vcCharging(dt, p.vcc, p.r1, p.r2, p.c)
-                   : Sim.vcDischarging(dt, p.vcc, p.r2, p.c);
-    return { t, out, vc };
+  }
+
+  function state(t) {
+    if (t < 0) return { t, out: 1, vc: p.vcc / 3 }; // before start: initial state
+    if (t >= tNow) advance(t);
+    // A query for the past is answered from the phase timing without
+    // moving the cursor, so drawing a window cannot corrupt the machine.
+    const { start, high } = locate(t);
+    const dt = t - start;
+    const vc = high ? Sim.vcCharging(dt, p.vcc, p.r1, p.r2, p.c)
+                    : Sim.vcDischarging(dt, p.vcc, p.r2, p.c);
+    return { t, out: high ? 1 : 0, vc };
   }
 
   // Re-phase proportionally on a parameter change: keep the position

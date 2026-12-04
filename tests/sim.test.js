@@ -90,8 +90,41 @@ test('mid-cycle parameter change re-phases proportionally, not a reset', () => {
   assert.equal(sim.state(t + 0.6 * newHigh + 1e-6).out, 0, 'flips at the re-phased crossing');
 });
 
-test('degenerate-but-legal values stay finite, bounded, and NaN-free', () => {
+test('state(t) for t < 0 returns the initial state (bounded, no explosion)', () => {  const sandbox = loadScripts(['sim.js']);
+  const vcc = 9;
+  const sim = sandbox.Sim.create({ r1: 1000, r2: 100000, c: 1e-5, vcc });
+  // The scope draws a window that can start before sim time zero (slow
+  // oscillations, first frames). The past must not blow up the exponential.
+  for (const t of [-0.001, -1, -5.55, -1000]) {
+    const s = sim.state(t);
+    assert.ok(Number.isFinite(s.vc), `vc must be finite at t=${t}, got ${s.vc}`);
+    assert.ok(s.vc >= vcc / 3 - 1e-9 && s.vc <= (2 * vcc) / 3 + 1e-9, `vc must stay bounded at t=${t}, got ${s.vc}`);
+    assert.equal(s.out, 1, `output must be the initial (high) state at t=${t}`);
+  }
+});
+
+test('querying the past does not corrupt the machine (scope draws a window)', () => {
   const sandbox = loadScripts(['sim.js']);
+  const vcc = 9;
+  const sim = sandbox.Sim.create({ r1: 1000, r2: 100000, c: 1e-5, vcc });
+  // Advance to "now" like the render loop does, then ask about earlier
+  // times in the window -- every answer must be in band and finite.
+  let now = 0;
+  for (let i = 0; i < 403; i++) { now += 16 / 1000; sim.state(now); }
+  const windowS = 5.5833;
+  for (let i = 0; i <= 600; i++) {
+    const t = now - windowS + (i / 600) * windowS;
+    const s = sim.state(t);
+    assert.ok(Number.isFinite(s.vc) && s.vc >= vcc / 3 - 1e-9 && s.vc <= (2 * vcc) / 3 + 1e-9,
+      `out of band at t=${t.toFixed(4)}: vc=${s.vc}`);
+  }
+  // And the cursor must still be usable afterwards: the next "now" is consistent.
+  const next = sim.state(now + 16 / 1000);
+  assert.ok(Number.isFinite(next.vc) && next.vc >= vcc / 3 - 1e-9 && next.vc <= (2 * vcc) / 3 + 1e-9,
+    `cursor broken after past queries: vc=${next.vc}`);
+});
+
+test('degenerate-but-legal values stay finite, bounded, and NaN-free', () => {  const sandbox = loadScripts(['sim.js']);
   const vcc = 9;
 
   // R2 -> 0: readouts finite, duty 1, machine terminates, vc bounded
