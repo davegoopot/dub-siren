@@ -34,3 +34,52 @@ test('formatDuty shows one decimal as a percentage', () => {
   assert.equal(sandbox.Main.formatDuty(101 / 201), '50.2%', 'the spec scenario duty');
   assert.equal(sandbox.Main.formatDuty(1), '100.0%', 'R2 -> 0 edge');
 });
+
+// Drives the page's render loop by hand: pops queued animation frames and
+// runs them with a controlled clock.
+function stepFrames(sandbox, clock, frames, msPerFrame) {
+  const draws = [];
+  const realDraw = sandbox.Scope.draw;
+  sandbox.Scope.draw = (ctx, sim, now, opts) => { draws.push({ now, opts }); };
+  for (let i = 0; i < frames; i++) {
+    clock.ms += msPerFrame;
+    const cb = sandbox.__raf.shift();
+    assert.ok(cb, 'a frame callback should be queued');
+    cb(clock.ms);
+  }
+  sandbox.Scope.draw = realDraw;
+  return draws;
+}
+
+test('render loop advances sim time with the clock', () => {
+  const clock = { ms: 0 };
+  const sandbox = loadScripts(['sim.js', 'scope.js', 'chip.js', 'audio.js', 'main.js']);
+  sandbox.performance.now = () => clock.ms;
+  // main.js sampled the clock once at load; resync so the first step is clean
+  clock.ms = 0;
+  // The first frame initialises the loop's clock reference (dt = 0), so
+  // three frames advance sim time by two frames' worth.
+  const draws = stepFrames(sandbox, clock, 3, 1000 / 60); // three 60 fps frames
+  assert.equal(draws.length, 3);
+  assert.ok(Math.abs(draws[2].now - 2 * (1000 / 60) / 1000) < 1e-9, `sim time after 3 frames: ${draws[2].now}`);
+});
+
+test('render loop caps the sim step after a long pause', () => {
+  const clock = { ms: 0 };
+  const sandbox = loadScripts(['sim.js', 'scope.js', 'chip.js', 'audio.js', 'main.js']);
+  sandbox.performance.now = () => clock.ms;
+  clock.ms = 0;
+  const draws = stepFrames(sandbox, clock, 1, 60000); // a minute of throttling
+  assert.ok(draws[0].now <= 0.1 + 1e-9, `capped step, got ${draws[0].now}s`);
+});
+
+test('scope window tracks the sliders', () => {
+  const clock = { ms: 0 };
+  const sandbox = loadScripts(['sim.js', 'scope.js', 'chip.js', 'audio.js', 'main.js']);
+  sandbox.performance.now = () => clock.ms;
+  clock.ms = 0;
+  // Default sliders are 1k/100k/10uF: 0.7164 Hz, so 4 periods is ~5.58 s
+  const [draw] = stepFrames(sandbox, clock, 1, 16);
+  assert.ok(Math.abs(draw.opts.windowS - 4 / 0.7164) < 0.01, `default window: ${draw.opts.windowS}`);
+  assert.equal(draw.opts.vcc, 9, 'default Vcc');
+});

@@ -68,3 +68,53 @@ Main.formatDuty = function (d) {
 
   update(); // initial readouts at load
 })();
+
+// Render loop: owns sim time and drives the scope. Sim time advances with
+// real time; after a throttled tab resumes, at most a small step is
+// consumed so the trace resumes consistently instead of jumping.
+(function renderLoop() {
+  var PERIODS_SHOWN = 4;
+  var canvas = document.getElementById('scope');
+  // willReadFrequently asks for a CPU-backed canvas. Added after an Android
+  // Firefox phone drew the scope correctly but did not show it; kept as a
+  // precaution, since it has no known downside for a canvas this small.
+  var ctx = canvas.getContext('2d', { willReadFrequently: true });
+  var sim = Sim.create({ r1: 1000, r2: 100000, c: 1e-5, vcc: 9 });
+  var maxStep = 0.1; // seconds of sim time per frame at most
+
+  function currentParams() {
+    var si = Main.toSI({
+      r1k: parseFloat(document.getElementById('r1').value),
+      r2k: parseFloat(document.getElementById('r2').value),
+      cuf: parseFloat(document.getElementById('cap').value),
+      vcc: parseFloat(document.getElementById('vcc').value),
+    });
+    return si;
+  }
+
+  // Keep the sim in step with the sliders: re-phase (never reset) whenever
+  // a timing component changes, so the trace stays continuous.
+  function syncParams() {
+    var p = currentParams();
+    sim.state(simNow); // sample first so re-phasing knows the current position
+    sim.set(p);
+    return p;
+  }
+
+  var rect = { x: 0, y: 0, w: canvas.width, h: canvas.height };
+  var simNow = 0;
+  var last = null; // set on the first frame, so no clock read at load
+
+  function frame(nowMs) {
+    var dt = last === null ? 0 : Math.min(maxStep, (nowMs - last) / 1000);
+    last = nowMs;
+    simNow += dt;
+
+    var p = syncParams();
+    var windowS = Scope.windowSeconds(Sim.frequency(p.r1, p.r2, p.c), PERIODS_SHOWN);
+    Scope.draw(ctx, sim, simNow, { rect: rect, windowS: windowS, vcc: p.vcc });
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();

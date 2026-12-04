@@ -24,7 +24,7 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 ## 4. Waveform display
 
 - [x] 4.1 Red then green: test the pure window-scaling function - the time window spans a fixed few periods of the current frequency and adapts when frequency changes; minimal implementation
-- [ ] 4.2 Implement `scope.js` canvas rendering of cap voltage and output traces with 1/3 and 2/3 Vcc reference lines sized by 4.1's window; verify the cap trace visibly bounces between the reference lines in sync with the output (manual)
+- [x] 4.2 Implement `scope.js` canvas rendering of cap voltage and output traces with 1/3 and 2/3 Vcc reference lines sized by 4.1's window; verify the cap trace visibly bounces between the reference lines in sync with the output (manual)
 - [ ] 4.3 Add the LED indicator lit while output is high; verify a slow (>0.5 s period) setup produces a visible blink and readouts still show the true frequency (manual)
 - [ ] 4.4 Red then green: test the pin data - 8 pins in datasheet order (GND, TRIG, OUT, RESET, CTRL, THRES, DISCH, VCC), each with a standard and plain-language name; implement `chip.js` pin data to pass
 - [ ] 4.5 Implement `chip.js` SVG chip diagram as a black box rendering the pin data; verify all pins render matching the datasheet pinout order (manual)

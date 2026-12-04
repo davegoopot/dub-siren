@@ -18,12 +18,13 @@ function makeParamStub() {
   };
 }
 
-function makeElementStub() {
-  return {
+function makeElementStub(props) {
+  return Object.assign({
     style: {},
     dataset: {},
     textContent: '',
     innerHTML: '',
+    value: '',
     children: [],
     classList: {
       add() {},
@@ -39,7 +40,7 @@ function makeElementStub() {
     appendChild(child) { this.children.push(child); return child; },
     removeChild() {},
     getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; },
-  };
+  }, props || {});
 }
 
 function makeCanvasStub() {
@@ -104,9 +105,16 @@ class StubAudioContext {
   }
 }
 
+// Initial slider values, mirroring the value="..." attributes in index.html
+// so the harness starts from the same page defaults as the browser.
+const PAGE_DEFAULTS = { r1: '1', r2: '100', cap: '10', vcc: '9' };
+
 function makeDocumentStub() {
-  return {
-    getElementById() { return makeElementStub(); },
+  const doc = {
+    getElementById(id) {
+      if (id === 'scope') return makeCanvasStub();
+      return makeElementStub(id in PAGE_DEFAULTS ? { value: PAGE_DEFAULTS[id] } : undefined);
+    },
     querySelector() { return makeElementStub(); },
     querySelectorAll() { return []; },
     createElement(tag) { return tag === 'canvas' ? makeCanvasStub() : makeElementStub(); },
@@ -114,23 +122,29 @@ function makeDocumentStub() {
     addEventListener() {},
     body: makeElementStub(),
   };
+  return doc;
 }
 
 // Evaluates classic script files in the given (dependency) order inside a
 // browser-like sandbox and returns the sandbox object, whose properties are
 // the globals the loaded scripts created.
+// Observable stubs for tests that need to drive the page:
+//   sandbox.__raf      -- requestAnimationFrame callbacks queued by the page
+//   sandbox.__timers   -- setTimeout callbacks queued by the page
 function loadScripts(files, options) {
   const root = (options && options.root) || process.cwd();
+  const raf = [];
   const sandbox = {
     console,
     performance: { now: () => Date.now() },
-    setTimeout,
-    clearTimeout,
-    requestAnimationFrame() { return 0; },
+    setTimeout() { return 0; },
+    clearTimeout() {},
+    requestAnimationFrame(cb) { raf.push(cb); return raf.length; },
     cancelAnimationFrame() {},
     document: makeDocumentStub(),
     AudioContext: StubAudioContext,
   };
+  sandbox.__raf = raf;
   sandbox.window = sandbox;
   sandbox.self = sandbox;
   vm.createContext(sandbox);
