@@ -75,6 +75,7 @@ Main.formatDuty = function (d) {
 (function renderLoop() {
   var PERIODS_SHOWN = 4;
   var canvas = document.getElementById('scope');
+  var led = document.getElementById('led');
   // willReadFrequently asks for a CPU-backed canvas. Added after an Android
   // Firefox phone drew the scope correctly but did not show it; kept as a
   // precaution, since it has no known downside for a canvas this small.
@@ -111,6 +112,8 @@ Main.formatDuty = function (d) {
     simNow += dt;
 
     var p = syncParams();
+    if (sim.state(simNow).out) led.classList.add('lit');
+    else led.classList.remove('lit');
     var windowS = Scope.windowSeconds(Sim.frequency(p.r1, p.r2, p.c), PERIODS_SHOWN);
     Scope.draw(ctx, sim, simNow, { rect: rect, windowS: windowS, vcc: p.vcc });
 

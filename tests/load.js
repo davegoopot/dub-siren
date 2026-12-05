@@ -18,6 +18,21 @@ function makeParamStub() {
   };
 }
 
+// A class list that remembers its names, like the real DOM one.
+function makeClassList() {
+  const names = new Set();
+  return {
+    add(...list) { list.forEach((n) => names.add(n)); },
+    remove(...list) { list.forEach((n) => names.delete(n)); },
+    toggle(name, force) {
+      const on = force === undefined ? !names.has(name) : !!force;
+      if (on) names.add(name); else names.delete(name);
+      return on;
+    },
+    contains(name) { return names.has(name); },
+  };
+}
+
 function makeElementStub(props) {
   return Object.assign({
     style: {},
@@ -26,12 +41,7 @@ function makeElementStub(props) {
     innerHTML: '',
     value: '',
     children: [],
-    classList: {
-      add() {},
-      remove() {},
-      toggle() {},
-      contains() { return false; },
-    },
+    classList: makeClassList(),
     addEventListener() {},
     removeEventListener() {},
     setAttribute() {},
@@ -110,10 +120,14 @@ class StubAudioContext {
 const PAGE_DEFAULTS = { r1: '1', r2: '100', cap: '10', vcc: '9' };
 
 function makeDocumentStub() {
+  const elements = new Map(); // one element per id, as on a real page
   const doc = {
     getElementById(id) {
-      if (id === 'scope') return makeCanvasStub();
-      return makeElementStub(id in PAGE_DEFAULTS ? { value: PAGE_DEFAULTS[id] } : undefined);
+      if (!elements.has(id)) {
+        elements.set(id, id === 'scope' ? makeCanvasStub()
+          : makeElementStub(id in PAGE_DEFAULTS ? { value: PAGE_DEFAULTS[id] } : undefined));
+      }
+      return elements.get(id);
     },
     querySelector() { return makeElementStub(); },
     querySelectorAll() { return []; },

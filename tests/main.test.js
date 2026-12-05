@@ -83,3 +83,25 @@ test('scope window tracks the sliders', () => {
   assert.ok(Math.abs(draw.opts.windowS - 4 / 0.7164) < 0.01, `default window: ${draw.opts.windowS}`);
   assert.equal(draw.opts.vcc, 9, 'default Vcc');
 });
+
+test('LED is lit while the output is high', () => {
+  const clock = { ms: 0 };
+  const sandbox = loadScripts(['sim.js', 'scope.js', 'chip.js', 'audio.js', 'main.js']);
+  sandbox.performance.now = () => clock.ms;
+  clock.ms = 0;
+  // Default sliders: the output stays high for the first 0.70 s of each period
+  stepFrames(sandbox, clock, 20, 16); // 0.30 s of sim time
+  const led = sandbox.document.getElementById('led');
+  assert.ok(led.classList.contains('lit'), 'LED should be lit while the output is high');
+});
+
+test('LED is unlit while the output is low', () => {
+  const clock = { ms: 0 };
+  const sandbox = loadScripts(['sim.js', 'scope.js', 'chip.js', 'audio.js', 'main.js']);
+  sandbox.performance.now = () => clock.ms;
+  clock.ms = 0;
+  // The output is low from 0.70 s to 1.39 s of the default period
+  stepFrames(sandbox, clock, 70, 16); // 1.10 s of sim time
+  const led = sandbox.document.getElementById('led');
+  assert.ok(!led.classList.contains('lit'), 'LED should be unlit while the output is low');
+});
