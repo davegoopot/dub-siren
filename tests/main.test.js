@@ -9,8 +9,14 @@ const assert = require('node:assert/strict');
 
 const { loadScripts } = require('./load.js');
 
+// Loads the page's scripts in the same order as index.html, so main.js
+// has every module it wires together.
+function loadPage() {
+  return loadScripts(['sim.js', 'scope.js', 'chip.js', 'audio.js', 'main.js']);
+}
+
 test('toSI maps slider units (kOhm, uF, V) to SI base units', () => {
-  const sandbox = loadScripts(['sim.js', 'main.js']);
+  const sandbox = loadPage();
   const si = sandbox.Main.toSI({ r1k: 1, r2k: 100, cuf: 10, vcc: 9 });
   assert.equal(si.r1, 1000, 'R1: kOhm -> Ohm');
   assert.equal(si.r2, 100000, 'R2: kOhm -> Ohm');
@@ -22,7 +28,7 @@ test('toSI maps slider units (kOhm, uF, V) to SI base units', () => {
 });
 
 test('formatFrequency shows the true value in honest engineering units', () => {
-  const sandbox = loadScripts(['sim.js', 'main.js']);
+  const sandbox = loadPage();
   assert.equal(sandbox.Main.formatFrequency(0.716417), '0.716 Hz', 'fractional Hz');
   assert.equal(sandbox.Main.formatFrequency(144), '144 Hz', 'plain Hz');
   assert.equal(sandbox.Main.formatFrequency(1234.5), '1.23 kHz', 'kHz');
@@ -30,7 +36,7 @@ test('formatFrequency shows the true value in honest engineering units', () => {
 });
 
 test('formatDuty shows one decimal as a percentage', () => {
-  const sandbox = loadScripts(['sim.js', 'main.js']);
+  const sandbox = loadPage();
   assert.equal(sandbox.Main.formatDuty(101 / 201), '50.2%', 'the spec scenario duty');
   assert.equal(sandbox.Main.formatDuty(1), '100.0%', 'R2 -> 0 edge');
 });
@@ -53,7 +59,7 @@ function stepFrames(sandbox, clock, frames, msPerFrame) {
 
 test('render loop advances sim time with the clock', () => {
   const clock = { ms: 0 };
-  const sandbox = loadScripts(['sim.js', 'scope.js', 'chip.js', 'audio.js', 'main.js']);
+  const sandbox = loadPage();
   sandbox.performance.now = () => clock.ms;
   // main.js sampled the clock once at load; resync so the first step is clean
   clock.ms = 0;
@@ -66,7 +72,7 @@ test('render loop advances sim time with the clock', () => {
 
 test('render loop caps the sim step after a long pause', () => {
   const clock = { ms: 0 };
-  const sandbox = loadScripts(['sim.js', 'scope.js', 'chip.js', 'audio.js', 'main.js']);
+  const sandbox = loadPage();
   sandbox.performance.now = () => clock.ms;
   clock.ms = 0;
   const draws = stepFrames(sandbox, clock, 1, 60000); // a minute of throttling
@@ -75,7 +81,7 @@ test('render loop caps the sim step after a long pause', () => {
 
 test('scope window tracks the sliders', () => {
   const clock = { ms: 0 };
-  const sandbox = loadScripts(['sim.js', 'scope.js', 'chip.js', 'audio.js', 'main.js']);
+  const sandbox = loadPage();
   sandbox.performance.now = () => clock.ms;
   clock.ms = 0;
   // Default sliders are 1k/100k/10uF: 0.7164 Hz, so 4 periods is ~5.58 s
@@ -86,7 +92,7 @@ test('scope window tracks the sliders', () => {
 
 test('LED is lit while the output is high', () => {
   const clock = { ms: 0 };
-  const sandbox = loadScripts(['sim.js', 'scope.js', 'chip.js', 'audio.js', 'main.js']);
+  const sandbox = loadPage();
   sandbox.performance.now = () => clock.ms;
   clock.ms = 0;
   // Default sliders: the output stays high for the first 0.70 s of each period
@@ -97,7 +103,7 @@ test('LED is lit while the output is high', () => {
 
 test('LED is unlit while the output is low', () => {
   const clock = { ms: 0 };
-  const sandbox = loadScripts(['sim.js', 'scope.js', 'chip.js', 'audio.js', 'main.js']);
+  const sandbox = loadPage();
   sandbox.performance.now = () => clock.ms;
   clock.ms = 0;
   // The output is low from 0.70 s to 1.39 s of the default period

@@ -69,6 +69,11 @@ Main.formatDuty = function (d) {
   update(); // initial readouts at load
 })();
 
+// Chip diagram: a black box with its pins, drawn once.
+(function chipView() {
+  Chip.mount(document.getElementById('chip-view'));
+})();
+
 // Render loop: owns sim time and drives the scope. Sim time advances with
 // real time; after a throttled tab resumes, at most a small step is
 // consumed so the trace resumes consistently instead of jumping.
