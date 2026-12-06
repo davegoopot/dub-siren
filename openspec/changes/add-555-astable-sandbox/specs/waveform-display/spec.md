@@ -41,3 +41,14 @@ The system SHALL present the 8 pins with both their standard names and plain-lan
 #### Scenario: Reading a pin
 - **WHEN** the internal or external view is shown
 - **THEN** each pin displays its standard name (e.g., TRIG, THRES) alongside a plain-language description
+
+### Requirement: Example circuit
+The system SHALL show the astable circuit being simulated: a wiring diagram in which R1, R2, C, the positive supply, ground and the LED are connected to the pins they connect to in the simulation, showing each component's current value, and a numbered list that describes each connection in plain language.
+
+#### Scenario: Values follow the sliders
+- **WHEN** the user changes R1, R2, C or Vcc
+- **THEN** the values shown in the wiring diagram update to match
+
+#### Scenario: Reading the wiring list
+- **WHEN** the user reads the wiring list
+- **THEN** each entry names the pin it refers to by number and standard name, and every pin is either connected by an entry or explicitly described as left unconnected

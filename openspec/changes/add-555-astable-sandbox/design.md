@@ -18,7 +18,7 @@ Greenfield repo: no application code exists, only a README and the OpenSpec scaf
 ## Decisions
 
 **Zero-build, hand-written classic scripts.**
-`index.html` + `main.js` + a few small plain-JavaScript files (`sim.js`, `scope.js`, `chip.js`, `audio.js`, `style.css`) loaded via classic `<script src>` tags in dependency order (`sim.js`, `scope.js`, `chip.js`, `audio.js`, then `main.js` last), each exposing its small API as a single global (e.g., `Sim`, `Scope`, `Chip`, `SirenAudio`) that `main.js` wires together.
+`index.html` + `main.js` + a few small plain-JavaScript files (`sim.js`, `scope.js`, `chip.js`, `circuit.js`, `audio.js`, `style.css`) loaded via classic `<script src>` tags in dependency order (`sim.js`, `scope.js`, `chip.js`, `circuit.js`, `audio.js`, then `main.js` last), each exposing its small API as a single global (e.g., `Sim`, `Scope`, `Chip`, `Circuit`, `SirenAudio`) that `main.js` wires together.
 *Why not Vite/a framework:* the state model is one small object updated per frame; a reactive framework adds a toolchain for no benefit. *Why not a single giant file:* separate files keep the sim math hackable for novices reading the repo. *Why not ES modules:* `<script type="module">` is CORS-blocked when the page is opened from `file://` in Chrome-based browsers (Firefox blocks module imports there too), which would break the open-from-disk requirement; classic script tags work everywhere with no build step.
 
 **Analytic simulation, not numeric integration.**
@@ -30,6 +30,12 @@ When a voltage step from `requestAnimationFrame` would cross a threshold, clamp 
 
 **SVG for the circuit/chip diagram, Canvas for the scope traces.**
 SVG suits the chip view: boxes, pins, and wires that need hover/labels and discrete state coloring (comparator tripping, flip-flop, transistor), plus the "see inside" show/hide is pure DOM. Canvas suits the continuous scrolling traces. Two renderers, one render call per frame.
+
+**The example circuit is a second diagram, drawn as a schematic with its own wiring list.**
+*Context:* Feedback on the pinout diagram (task 4.5) was that the pin labels are legible but still leave a novice unsure what to connect to each pin. The pinout follows the package order, which the specification requires so a learner can match a real chip, and the space beside its pins is already used by the pin names and labels.
+*Options considered:* (1) add a connection note to each pin on the pinout diagram; (2) a separate wiring diagram in the usual schematic arrangement, with a numbered wiring list; (3) replace the pinout with the wiring diagram.
+*Choice:* option 2. Option 1 keeps the package order, so wires from the parts to the pins would cross, and it crowds labels that are already small on a phone. Option 3 would drop the datasheet pinout the specification asks for.
+*Consequences:* the page gains a second drawing and a list that must stay legible on a phone. The list carries the step-by-step meaning and the diagram shows the shape of the circuit. Because the diagram shows the slider values, it also shows which component each slider controls. A new file, `circuit.js`, holds the wiring data and the drawing and is built like `chip.js`: data and pure helpers tested headlessly, SVG assembled with `createElementNS`, mounted by `main.js`, and no DOM access at load. The 555 is drawn as a block whose pins are placed for clear wiring rather than in package order; every pin still shows its number and standard name.
 
 **Web Audio: one persistent oscillator, retuned on parameter changes.**
 Create a single `OscillatorNode` through a `GainNode` once on first unmute (browser gesture requirement). Slider changes just update `oscillator.frequency.setTargetAtTime(...)`.
@@ -52,7 +58,7 @@ The task list doubles as the test list: one smallest failing test per behavior, 
 - [Very high frequencies alias in the display] -> the scope is a teaching tool; when periods fall below the pixel clock the trace degrades gracefully (fast toggling looks fast), readouts stay exact
 - [Browser tab throttling pauses `requestAnimationFrame`] -> on resume, recompute sim time from `performance.now()` deltas with a cap (e.g., skip at most a few seconds), so the trace resumes consistently
 - [`file://` restriction bugs] -> no fetch/XHR of local assets at runtime and no ES module scripts (`type="module"` is CORS-blocked from `file://`); all scripts are classic tags with relative `src`, all extras inlined
-- [Top-level DOM access would break headless loading] -> sim.js, scope.js, chip.js, and audio.js expose init functions called by main.js rather than touching the DOM at load time; main.js stays under manual end-to-end coverage
+- [Top-level DOM access would break headless loading] -> sim.js, scope.js, chip.js, circuit.js, and audio.js expose init functions called by main.js rather than touching the DOM at load time; main.js stays under manual end-to-end coverage
 
 ## Migration Plan
 

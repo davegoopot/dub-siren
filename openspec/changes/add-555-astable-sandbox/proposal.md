@@ -11,6 +11,7 @@ Novices learning electronics struggle to understand the 555 timer: the pin map i
 - Render live waveforms: capacitor voltage (bouncing between 1/3 and 2/3 Vcc) and the output square wave
 - Show computed readouts of frequency and duty cycle as controls change
 - Include an LED indicator blinking at the true simulated output frequency
+- Show the example circuit being simulated: a wiring diagram with R1, R2, C, the positive supply, ground and the LED connected to the pins (the values follow the sliders), plus a numbered list describing each connection in plain language
 - Provide a "See inside" toggle: by default the chip is a black box; toggling reveals the internal view (comparators tripping at the 1/3 and 2/3 thresholds, SR flip-flop state, discharge transistor switching) animating in sync with the waveforms
 - Provide audio feedback via the Web Audio API: an oscillator tracking the true simulated frequency, muted by default with an unmute toggle, clamped to the audible range (~20 Hz–20 kHz) while readouts always show the true computed frequency
 - Support static hosting (open from disk or GitHub Pages) with no server component
@@ -19,7 +20,7 @@ Novices learning electronics struggle to understand the 555 timer: the pin map i
 
 ### New Capabilities
 - `timer-simulation`: Simulating the astable-mode 555 circuit — component values, timing math, and waveform generation
-- `waveform-display`: Visual presentation of the simulation — live waveforms, frequency/duty readouts, LED indicator, and the "See inside" internal chip view
+- `waveform-display`: Visual presentation of the simulation — live waveforms, frequency/duty readouts, LED indicator, the "See inside" internal chip view, and the example circuit's wiring diagram and list
 - `audio-feedback`: Audible feedback of the simulated output frequency via the Web Audio API, with muting and audible-range clamping
 
 ### Modified Capabilities

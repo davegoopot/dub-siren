@@ -29,20 +29,26 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 - [x] 4.4 Red then green: test the pin data - 8 pins in datasheet order (GND, TRIG, OUT, RESET, CTRL, THRES, DISCH, VCC), each with a standard and plain-language name; implement `chip.js` pin data to pass
 - [x] 4.5 Implement `chip.js` SVG chip diagram as a black box rendering the pin data; verify all pins render matching the datasheet pinout order (manual)
 
-## 5. See-inside view
+## 5. Example circuit
 
-- [ ] 5.1 Red then green: test the internals derivation - threshold comparator trips above 2/3 Vcc, trigger comparator below 1/3 Vcc, flip-flop follows the output arc, discharge transistor conducts exactly during discharge; implement as pure functions
-- [ ] 5.2 Add the "See inside" toggle revealing comparators, SR flip-flop, and discharge transistor, state-colored per frame from 5.1's derivations; verify internals animate in sync with the cap trace at a slow frequency and hide when toggled off (manual)
+- [ ] 5.1 Red then green: test the wiring of the example circuit - it describes the standard astable connections (R1 from the positive supply to pin 7, R2 from pin 7 to pin 6, pin 2 joined to pin 6, C from pin 6 to 0 V, pins 8 and 4 to the positive supply, pin 1 to 0 V, the LED on pin 3), it accounts for every pin, and each wiring step names its pins by number and standard name; implement the wiring data in `circuit.js`
+- [ ] 5.2 Red then green: test that the example circuit view draws a label for every part and pin and lists every wiring step, and that the part values it shows are the ones set by the sliders; implement the drawing and the page wiring in `circuit.js` and `main.js`
+- [ ] 5.3 Verify on a phone that every wire and label in the example circuit is legible, that the wiring list is readable, and that the values change as the sliders move (manual)
 
-## 6. Audio feedback
+## 6. See-inside view
 
-- [ ] 6.1 Red then green: test the audible clamp - below 20 Hz maps to 20, above 20 kHz maps to 20000, in-range values pass through; minimal implementation
-- [ ] 6.2 Implement `audio.js`: single OscillatorNode created on first unmute, muted by default, retuned via `setTargetAtTime` from the clamp; verify no sound on load, tone starts only after unmute, and pitch follows slider changes while the readout shows the unclamped value (manual)
+- [ ] 6.1 Red then green: test the internals derivation - threshold comparator trips above 2/3 Vcc, trigger comparator below 1/3 Vcc, flip-flop follows the output arc, discharge transistor conducts exactly during discharge; implement as pure functions
+- [ ] 6.2 Add the "See inside" toggle revealing comparators, SR flip-flop, and discharge transistor, state-colored per frame from 6.1's derivations; verify internals animate in sync with the cap trace at a slow frequency and hide when toggled off (manual)
 
-## 7. Integration and delivery
+## 7. Audio feedback
 
-- [ ] 7.1 Exercise the full page end to end (file:// and a served static copy): adjust all sliders across extremes, toggle see-inside, toggle audio, confirm no console errors; verify `node --test tests/` is fully green and each scenario in `specs/*/spec.md` is observably satisfied
-- [ ] 7.2 Update README with what the tool is, how to run it locally, how to run the tests (`node --test tests/`), and a GitHub Pages deployment note; verify instructions work as written
+- [ ] 7.1 Red then green: test the audible clamp - below 20 Hz maps to 20, above 20 kHz maps to 20000, in-range values pass through; minimal implementation
+- [ ] 7.2 Implement `audio.js`: single OscillatorNode created on first unmute, muted by default, retuned via `setTargetAtTime` from the clamp; verify no sound on load, tone starts only after unmute, and pitch follows slider changes while the readout shows the unclamped value (manual)
+
+## 8. Integration and delivery
+
+- [ ] 8.1 Exercise the full page end to end (file:// and a served static copy): adjust all sliders across extremes, toggle see-inside, toggle audio, confirm no console errors; verify `node --test tests/` is fully green and each scenario in `specs/*/spec.md` is observably satisfied
+- [ ] 8.2 Update README with what the tool is, how to run it locally, how to run the tests (`node --test tests/`), and a GitHub Pages deployment note; verify instructions work as written
 
 ## Workflow follow-up
 
