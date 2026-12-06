@@ -24,8 +24,9 @@ Main.formatDuty = function (d) {
   return (d * 100).toFixed(1) + '%';
 };
 
-// Wiring: sliders -> live readouts. Every 'input' event recomputes the
-// readouts from the current slider values; no restart, no reset.
+// Wiring: sliders -> live readouts and the example circuit's values. Every
+// 'input' event recomputes them from the current slider values; no restart,
+// no reset.
 (function wire() {
   var sliders = {
     r1: document.getElementById('r1'),
@@ -41,6 +42,11 @@ Main.formatDuty = function (d) {
   };
   var freqEl = document.getElementById('freq-readout');
   var dutyEl = document.getElementById('duty-readout');
+  // The example circuit diagram shows the same values as the sliders
+  var circuit = Circuit.mount(
+    document.getElementById('circuit-view'),
+    document.getElementById('circuit-steps')
+  );
 
   function readSliderValues() {
     return {
@@ -54,10 +60,12 @@ Main.formatDuty = function (d) {
   function update() {
     var v = readSliderValues();
     var si = Main.toSI(v);
-    valueOuts.r1.textContent = v.r1k + ' kΩ';
-    valueOuts.r2.textContent = v.r2k + ' kΩ';
-    valueOuts.cap.textContent = v.cuf + ' µF';
-    valueOuts.vcc.textContent = v.vcc + ' V';
+    var shown = { r1: v.r1k + ' kΩ', r2: v.r2k + ' kΩ', c: v.cuf + ' µF', vcc: v.vcc + ' V' };
+    valueOuts.r1.textContent = shown.r1;
+    valueOuts.r2.textContent = shown.r2;
+    valueOuts.cap.textContent = shown.c;
+    valueOuts.vcc.textContent = shown.vcc;
+    circuit.setValues({ r1: shown.r1, r2: shown.r2, c: shown.c, vcc: '+' + shown.vcc });
     freqEl.textContent = Main.formatFrequency(Sim.frequency(si.r1, si.r2, si.c));
     dutyEl.textContent = Main.formatDuty(Sim.duty(si.r1, si.r2));
   }

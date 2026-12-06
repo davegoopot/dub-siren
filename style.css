@@ -33,6 +33,7 @@ body {
   grid-template-areas:
     "controls scope"
     "chip     scope"
+    "circuit  scope"
     "readouts scope";
 }
 .controls { grid-area: controls; }
@@ -118,6 +119,28 @@ button[aria-pressed="true"] {
 .pin-name { fill: var(--ink); font-size: 11.5px; font-weight: 600; }
 .pin-label { fill: var(--muted); font-size: 9.5px; }
 .pin-number { fill: var(--muted); font-size: 9px; }
+
+/* Example circuit */
+.circuit { grid-area: circuit; }
+.circuit-intro { margin: 0 0 0.5rem; color: var(--muted); font-size: 0.9rem; }
+.circuit-view svg {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  display: block;
+}
+.wire { stroke: #8ecfc4; stroke-width: 1.6; fill: none; stroke-linejoin: round; }
+.junction { fill: #8ecfc4; }
+.part { fill: var(--panel); stroke: var(--ink); stroke-width: 1.4; }
+.led { fill: var(--accent); stroke: var(--accent); stroke-width: 1.4; }
+.part-name { fill: var(--ink); font-size: 11px; font-weight: 600; }
+.value { fill: var(--muted); font-size: 9.5px; }
+.circuit-steps {
+  margin: 0.75rem 0 0;
+  padding-left: 1.4rem;
+  font-size: 0.95rem;
+}
+.circuit-steps li { margin-bottom: 0.3rem; }
 .placeholder { color: var(--muted); font-style: italic; margin: 0; }
 .led-row {
   display: flex;
@@ -169,6 +192,7 @@ button[aria-pressed="true"] {
       "controls"
       "scope"
       "chip"
+      "circuit"
       "readouts";
   }
 }

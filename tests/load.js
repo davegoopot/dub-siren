@@ -34,6 +34,7 @@ function makeClassList() {
 }
 
 function makeElementStub(props) {
+  const listeners = {};
   return Object.assign({
     style: {},
     dataset: {},
@@ -42,8 +43,15 @@ function makeElementStub(props) {
     value: '',
     children: [],
     classList: makeClassList(),
-    addEventListener() {},
+    // Event handlers are kept, and dispatch(type) runs them, so tests can
+    // act like a user (for example, moving a slider fires 'input').
+    addEventListener(type, handler) {
+      (listeners[type] = listeners[type] || []).push(handler);
+    },
     removeEventListener() {},
+    dispatch(type) {
+      (listeners[type] || []).forEach((handler) => handler({ type }));
+    },
     setAttribute() {},
     getAttribute() { return null; },
     removeAttribute() {},

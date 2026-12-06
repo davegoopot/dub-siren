@@ -62,6 +62,15 @@
       </div>
     </section>
 
+    <section class="panel circuit" aria-labelledby="circuit-title">
+      <h2 id="circuit-title">Example circuit</h2>
+      <p class="circuit-intro">The circuit being simulated, using the values set by the sliders.</p>
+      <div id="circuit-view" class="circuit-view">
+        <p class="placeholder">Example circuit renders here</p>
+      </div>
+      <ol id="circuit-steps" class="circuit-steps"></ol>
+    </section>
+
     <section class="panel scope" aria-labelledby="scope-title">
       <h2 id="scope-title">Scope</h2>
       <canvas id="scope" width="640" height="360">
@@ -86,6 +95,7 @@
   <script src="sim.js"></script>
   <script src="scope.js"></script>
   <script src="chip.js"></script>
+  <script src="circuit.js"></script>
   <script src="audio.js"></script>
   <script src="main.js"></script>
 </body>

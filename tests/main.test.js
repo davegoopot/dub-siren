@@ -12,7 +12,7 @@ const { loadScripts } = require('./load.js');
 // Loads the page's scripts in the same order as index.html, so main.js
 // has every module it wires together.
 function loadPage() {
-  return loadScripts(['sim.js', 'scope.js', 'chip.js', 'audio.js', 'main.js']);
+  return loadScripts(['sim.js', 'scope.js', 'chip.js', 'circuit.js', 'audio.js', 'main.js']);
 }
 
 test('toSI maps slider units (kOhm, uF, V) to SI base units', () => {

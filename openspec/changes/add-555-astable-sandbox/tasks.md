@@ -31,8 +31,8 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 
 ## 5. Example circuit
 
-- [ ] 5.1 Red then green: test the wiring of the example circuit - it describes the standard astable connections (R1 from the positive supply to pin 7, R2 from pin 7 to pin 6, pin 2 joined to pin 6, C from pin 6 to 0 V, pins 8 and 4 to the positive supply, pin 1 to 0 V, the LED on pin 3), it accounts for every pin, and each wiring step names its pins by number and standard name; implement the wiring data in `circuit.js`
-- [ ] 5.2 Red then green: test that the example circuit view draws a label for every part and pin and lists every wiring step, and that the part values it shows are the ones set by the sliders; implement the drawing and the page wiring in `circuit.js` and `main.js`
+- [x] 5.1 Red then green: test the wiring of the example circuit - it describes the standard astable connections (R1 from the positive supply to pin 7, R2 from pin 7 to pin 6, pin 2 joined to pin 6, C from pin 6 to 0 V, pins 8 and 4 to the positive supply, pin 1 to 0 V, the LED on pin 3), it accounts for every pin, and each wiring step names its pins by number and standard name; implement the wiring data in `circuit.js`
+- [x] 5.2 Red then green: test that the example circuit view draws a label for every part and pin and lists every wiring step, and that the part values it shows are the ones set by the sliders; implement the drawing and the page wiring in `circuit.js` and `main.js`
 - [ ] 5.3 Verify on a phone that every wire and label in the example circuit is legible, that the wiring list is readable, and that the values change as the sliders move (manual)
 
 ## 6. See-inside view
