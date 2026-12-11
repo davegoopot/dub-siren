@@ -55,7 +55,8 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 ## 9. Audio feedback
 
 - [x] 9.1 Red then green: test the audible clamp - below 20 Hz maps to 20, above 20 kHz maps to 20000, in-range values pass through; minimal implementation
-- [ ] 9.2 Implement `audio.js`: single OscillatorNode created on first unmute, muted by default, retuned via `setTargetAtTime` from the clamp; verify no sound on load, tone starts only after unmute, and pitch follows slider changes while the readout shows the unclamped value (manual)
+- [x] 9.2 Implement `audio.js`: single OscillatorNode created on first unmute, muted by default, retuned via `setTargetAtTime` from the clamp; verify no sound on load, tone starts only after unmute, and pitch follows slider changes while the readout shows the unclamped value (manual)
+- [ ] 9.3 Red then green: test the logarithmic slider mapping - slider positions map exponentially onto R1, R2 and C, each value snaps to two significant figures so the readout is exactly what is simulated, Vcc stays linear, and the defaults stay 1 kΩ, 100 kΩ, 10 µF and 9 V; rewire the sliders and their readouts; verify dragging C sweeps smoothly across the audible band with the readouts following (manual)
 
 ## 10. Integration and delivery
 

@@ -17,6 +17,10 @@ The system SHALL provide independent controls for R1, R2, C, and Vcc, each withi
 - **WHEN** the user changes C
 - **THEN** the oscillation updates immediately while the simulation continues running
 
+#### Scenario: Reaching audible frequencies
+- **WHEN** the user drags a slider for a timing component
+- **THEN** equal slider travel changes its value by an equal ratio, so every decade of frequency is equally easy to reach, and the value shown is exactly the value simulated
+
 ### Requirement: Accurate astable timing
 The system SHALL simulate the standard 555 astable behavior: the capacitor charges through R1 and R2 until it reaches 2/3 Vcc, then discharges through R2 until it falls to 1/3 Vcc, repeating.
 
