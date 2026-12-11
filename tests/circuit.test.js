@@ -101,6 +101,28 @@ test('the example circuit view labels every part and pin, and lists every wiring
 // The page's scripts, in the same order as index.html.
 const PAGE_SCRIPTS = ['sim.js', 'scope.js', 'chip.js', 'circuit.js', 'audio.js', 'main.js'];
 
+// Task 8.1 -- red first: circuit.js exposes no current-path derivation yet.
+
+test('while the output is high, current flows from +V through R1 and R2 into C, and nothing into pin 7', () => {
+  const sandbox = load();
+  const path = Array.from(sandbox.Circuit.currentPath(1)).join(' -> ');
+  assert.equal(path, '+V -> R1 -> R2 -> C -> 0 V',
+    'charging: supply through both resistors into the capacitor, down to 0 V');
+  assert.ok(!path.includes('pin 7'),
+    'the discharge transistor is open while charging, so no current enters pin 7');
+});
+
+test('while the output is low, current flows out of C through R2 and pin 7 to ground, and nothing from the supply', () => {
+  const sandbox = load();
+  const path = Array.from(sandbox.Circuit.currentPath(0));
+  assert.equal(path.join(' -> '), 'C -> R2 -> pin 7 -> pin 1 -> 0 V',
+    'discharging: out of the capacitor, back through R2, into pin 7, through the chip, out of pin 1 to 0 V');
+  assert.ok(!path.join(' -> ').includes('+V'),
+    'the supply provides no current while the capacitor discharges');
+  assert.ok(path.indexOf('C') < path.indexOf('R2'),
+    'the current leaves the capacitor: C comes before R2 on the discharge path');
+});
+
 test('the part values in the example circuit follow the sliders', () => {
   const sandbox = loadScripts(PAGE_SCRIPTS);
   const view = sandbox.document.getElementById('circuit-view');

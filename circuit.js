@@ -49,6 +49,20 @@ Circuit.steps = function () {
   });
 };
 
+// Pure: the path current takes around the timing network, in flow order.
+// While the output is high the capacitor charges: current flows from the
+// supply through R1 and R2 into the capacitor and on to 0 V, and nothing
+// enters pin 7, because the discharge transistor inside the chip is open.
+// While the output is low the capacitor discharges: the capacitor is now
+// the energy source, so current flows out of it, back up through R2, into
+// pin 7, through the chip, and out of pin 1 to 0 V -- nothing from the
+// supply. Pins 2 and 6 only watch the voltage, so no current enters them.
+Circuit.currentPath = function (out) {
+  return out
+    ? ['+V', 'R1', 'R2', 'C', '0 V']
+    : ['C', 'R2', 'pin 7', 'pin 1', '0 V'];
+};
+
 // SVG: draw the example circuit into `container` and write the wiring
 // steps into `list` (an ordered list), replacing what either held.
 // Returns setValues({ r1, r2, c, vcc }), which updates the values shown
