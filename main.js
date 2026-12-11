@@ -11,6 +11,26 @@ Main.toSI = function (v) {
   return { r1: v.r1k * 1000, r2: v.r2k * 1000, c: v.cuf * 1e-6, vcc: v.vcc };
 };
 
+// Pure: the value a timing slider's position (0-1000) stands for --
+// logarithmic, so equal travel means an equal ratio and every decade of
+// frequency is equally easy to reach, snapped to two significant figures
+// so the readout is exactly the value being simulated.
+Main.logValue = function (min, max, pos) {
+  var v = min * Math.pow(max / min, pos / 1000);
+  return Number(v.toPrecision(2));
+};
+
+// Pure: what every slider currently stands for. R1, R2 and C use the
+// logarithmic map; Vcc is linear, so its slider value is its voltage.
+Main.sliderValues = function (pos) {
+  return {
+    r1k: Main.logValue(1, 100, pos.r1),
+    r2k: Main.logValue(1, 500, pos.r2),
+    cuf: Main.logValue(0.001, 100, pos.cap),
+    vcc: Number(pos.vcc),
+  };
+};
+
 // Pure: frequency readout text -- the true value in honest engineering units
 Main.formatFrequency = function (hz) {
   if (!Number.isFinite(hz)) return '--';
@@ -56,12 +76,14 @@ var audio = SirenAudio.create();
   var dutyEl = document.getElementById('duty-readout');
 
   function readSliderValues() {
-    return {
-      r1k: parseFloat(sliders.r1.value),
-      r2k: parseFloat(sliders.r2.value),
-      cuf: parseFloat(sliders.cap.value),
+    // R1, R2 and C carry positions, not component values; the map turns
+    // them into the kΩ / µF / V numbers the readouts and the sim use.
+    return Main.sliderValues({
+      r1: parseFloat(sliders.r1.value),
+      r2: parseFloat(sliders.r2.value),
+      cap: parseFloat(sliders.cap.value),
       vcc: parseFloat(sliders.vcc.value),
-    };
+    });
   }
 
   function update() {
@@ -144,12 +166,12 @@ var chip = Chip.mount(document.getElementById('chip-view'));
   var maxStep = 0.1; // seconds of sim time per frame at most
 
   function currentParams() {
-    var si = Main.toSI({
-      r1k: parseFloat(document.getElementById('r1').value),
-      r2k: parseFloat(document.getElementById('r2').value),
-      cuf: parseFloat(document.getElementById('cap').value),
+    var si = Main.toSI(Main.sliderValues({
+      r1: parseFloat(document.getElementById('r1').value),
+      r2: parseFloat(document.getElementById('r2').value),
+      cap: parseFloat(document.getElementById('cap').value),
       vcc: parseFloat(document.getElementById('vcc').value),
-    });
+    }));
     return si;
   }
 

@@ -124,8 +124,10 @@ class StubAudioContext {
 }
 
 // Initial slider values, mirroring the value="..." attributes in index.html
-// so the harness starts from the same page defaults as the browser.
-const PAGE_DEFAULTS = { r1: '1', r2: '100', cap: '10', vcc: '9' };
+// so the harness starts from the same page defaults as the browser. R1, R2
+// and C carry logarithmic positions (main.js maps them to values); Vcc's
+// value is its voltage.
+const PAGE_DEFAULTS = { r1: '0', r2: '740.8', cap: '800', vcc: '9' };
 
 function makeDocumentStub() {
   const elements = new Map(); // one element per id, as on a real page

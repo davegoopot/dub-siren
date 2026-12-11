@@ -35,6 +35,27 @@ test('formatFrequency shows the true value in honest engineering units', () => {
   assert.equal(sandbox.Main.formatFrequency(7.164e6), '7.16 MHz', 'MHz');
 });
 
+// Task 9.3 -- red first: main.js has no logarithmic slider mapping yet.
+test('slider positions map logarithmically onto R1, R2 and C, snapped to two significant figures', () => {
+  const sandbox = loadPage();
+  const sv = (p) => sandbox.Main.sliderValues(p);
+  // The page defaults: positions 0, 740.8 and 800 give the spec scenario
+  const d = sv({ r1: '0', r2: '740.8', cap: '800', vcc: '9' });
+  assert.equal(d.r1k, 1, 'R1 at position 0 is 1 kΩ');
+  assert.equal(d.r2k, 100, 'R2 position 740.8 is 100 kΩ');
+  assert.equal(d.cuf, 10, 'C at position 800 is 10 µF');
+  assert.equal(d.vcc, 9, 'Vcc stays linear');
+  // The ends of each range: equal travel covers equal ratios
+  const ends = sv({ r1: '1000', r2: '1000', cap: '0', vcc: '3' });
+  assert.equal(ends.r1k, 100, 'R1 tops out at 100 kΩ');
+  assert.equal(ends.r2k, 500, 'R2 tops out at 500 kΩ');
+  assert.equal(ends.cuf, 0.001, 'C bottoms out at 0.001 µF');
+  assert.equal(ends.vcc, 3, 'Vcc is the raw slider value');
+  // Two significant figures: the readout is exactly what is simulated
+  assert.equal(sv({ r2: '100' }).r2k, 1.9, '500^(0.1) kΩ snaps to 1.9');
+  assert.equal(sv({ cap: '500' }).cuf, 0.32, 'the C mid-position snaps to 0.32');
+});
+
 test('formatDuty shows one decimal as a percentage', () => {
   const sandbox = loadPage();
   assert.equal(sandbox.Main.formatDuty(101 / 201), '50.2%', 'the spec scenario duty');

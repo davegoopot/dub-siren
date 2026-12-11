@@ -133,7 +133,7 @@ test('the part values in the example circuit follow the sliders', () => {
   }
 
   const r2 = sandbox.document.getElementById('r2');
-  r2.value = '470';
+  r2.value = '990'; // the logarithmic position that stands for 470 kΩ
   r2.dispatch('input');
   const vcc = sandbox.document.getElementById('vcc');
   vcc.value = '4.5';
