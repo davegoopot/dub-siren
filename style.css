@@ -120,6 +120,49 @@ button[aria-pressed="true"] {
 .pin-label { fill: var(--muted); font-size: 9.5px; }
 .pin-number { fill: var(--muted); font-size: 9px; }
 
+/* Choosing a pin */
+.chip-hint { margin: -0.5rem 0 0.6rem; color: var(--muted); font-size: 0.85rem; font-style: italic; }
+.pin-hit { cursor: pointer; }
+.pin-hit-area { fill: transparent; }
+.pin-hit:hover .pin-name,
+.pin-hit:focus-visible .pin-name { fill: var(--teal); }
+.pin-hit.selected .pin,
+.pin-hit.selected .pin-name { fill: var(--accent); }
+
+/* See-inside view: internal blocks, hidden until the toggle shows them */
+.chip-internals { display: none; pointer-events: none; }
+.chip-internals.shown { display: block; }
+.chip-name.hidden { display: none; }
+.internal .internal-shape { fill: #202028; stroke: #6d6a78; stroke-width: 1.2; }
+.internal .internal-wire { stroke: #55515f; stroke-width: 1.2; fill: none; stroke-linejoin: round; }
+.internal .internal-label { fill: var(--muted); font-size: 7px; text-anchor: middle; }
+.internal.on .internal-shape { fill: var(--accent-dim); stroke: var(--accent); }
+.internal.on .internal-wire { stroke: var(--accent); }
+.internal.on .internal-label { fill: var(--ink); }
+.pin-balloon {
+  position: relative;
+  margin-top: 1rem;
+  padding: 0.7rem 0.9rem;
+  background: #22222b;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+}
+/* The tail that points from the balloon up to the chip */
+.pin-balloon::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 26px;
+  width: 12px;
+  height: 12px;
+  background: #22222b;
+  border-top: 1px solid var(--accent);
+  border-left: 1px solid var(--accent);
+  transform: rotate(45deg);
+}
+.pin-balloon h3 { margin: 0 0 0.25rem; font-size: 1rem; color: var(--accent); }
+.pin-balloon p { margin: 0; font-size: 0.95rem; line-height: 1.55; }
+
 /* Example circuit */
 .circuit { grid-area: circuit; }
 .circuit-intro { margin: 0 0 0.5rem; color: var(--muted); font-size: 0.9rem; }

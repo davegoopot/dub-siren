@@ -42,6 +42,21 @@ The system SHALL present the 8 pins with both their standard names and plain-lan
 - **WHEN** the internal or external view is shown
 - **THEN** each pin displays its standard name (e.g., TRIG, THRES) alongside a plain-language description
 
+### Requirement: Pin explanations
+The system SHALL let the user select any pin on the chip diagram to show an explanation of what the pin is for, written as a paragraph in plain language, and SHALL mark the selected pin so it is clear which pin the explanation describes.
+
+#### Scenario: Page load
+- **WHEN** the page loads
+- **THEN** no pin is selected and no explanation is shown
+
+#### Scenario: Selecting a pin
+- **WHEN** the user selects a pin on the chip diagram
+- **THEN** an explanation of that pin is shown and the selected pin is marked in the diagram
+
+#### Scenario: Changing or closing the explanation
+- **WHEN** the user selects a different pin, or selects the same pin again
+- **THEN** the explanation changes to the new pin, or is hidden
+
 ### Requirement: Example circuit
 The system SHALL show the astable circuit being simulated: a wiring diagram in which R1, R2, C, the positive supply, ground and the LED are connected to the pins they connect to in the simulation, showing each component's current value, and a numbered list that describes each connection in plain language.
 

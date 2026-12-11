@@ -77,9 +77,35 @@ Main.formatDuty = function (d) {
   update(); // initial readouts at load
 })();
 
-// Chip diagram: a black box with its pins, drawn once.
+// Chip diagram: a black box with its pins, drawn once. The balloon wiring
+// and the render loop both need the mounted view.
+var chip = Chip.mount(document.getElementById('chip-view'));
+
+// Choosing a pin shows a balloon that explains it. The "See inside"
+// toggle reveals the internal blocks, which the render loop colors.
 (function chipView() {
-  Chip.mount(document.getElementById('chip-view'));
+  var balloon = document.getElementById('pin-balloon');
+  var title = document.getElementById('pin-balloon-title');
+  var text = document.getElementById('pin-balloon-text');
+
+  function show(number) {
+    if (number === null) {
+      balloon.hidden = true;
+      return;
+    }
+    var pin = Chip.pins().filter(function (p) { return p.number === number; })[0];
+    title.textContent = 'Pin ' + pin.number + ' (' + pin.name + ')';
+    text.textContent = Chip.explain(pin.number);
+    balloon.hidden = false;
+  }
+
+  balloon.hidden = true;
+  chip.onSelect(show);
+
+  var seeInside = document.getElementById('see-inside');
+  seeInside.addEventListener('change', function () {
+    chip.setSeeInside(seeInside.checked);
+  });
 })();
 
 // Render loop: owns sim time and drives the scope. Sim time advances with
@@ -125,8 +151,11 @@ Main.formatDuty = function (d) {
     simNow += dt;
 
     var p = syncParams();
-    if (sim.state(simNow).out) led.classList.add('lit');
+    var s = sim.state(simNow);
+    if (s.out) led.classList.add('lit');
     else led.classList.remove('lit');
+    // The internal blocks track the same instant the scope draws
+    chip.setInternals(Chip.internals(s.vc, p.vcc, s.out));
     var windowS = Scope.windowSeconds(Sim.frequency(p.r1, p.r2, p.c), PERIODS_SHOWN);
     Scope.draw(ctx, sim, simNow, { rect: rect, windowS: windowS, vcc: p.vcc });
 

@@ -49,8 +49,8 @@ function makeElementStub(props) {
       (listeners[type] = listeners[type] || []).push(handler);
     },
     removeEventListener() {},
-    dispatch(type) {
-      (listeners[type] || []).forEach((handler) => handler({ type }));
+    dispatch(type, event) {
+      (listeners[type] || []).forEach((handler) => handler(Object.assign({ type }, event)));
     },
     setAttribute() {},
     getAttribute() { return null; },

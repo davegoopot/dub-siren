@@ -53,8 +53,13 @@
 
     <section class="panel chip" aria-labelledby="chip-title">
       <h2 id="chip-title">The chip</h2>
+      <p class="chip-hint">Tap a pin to see what it is for.</p>
       <div id="chip-view" class="chip-view">
         <p class="placeholder">Chip diagram renders here</p>
+      </div>
+      <div id="pin-balloon" class="pin-balloon" hidden>
+        <h3 id="pin-balloon-title"></h3>
+        <p id="pin-balloon-text"></p>
       </div>
       <div class="led-row">
         <span id="led" class="led" aria-hidden="true"></span>

@@ -111,3 +111,28 @@ test('LED is unlit while the output is low', () => {
   const led = sandbox.document.getElementById('led');
   assert.ok(!led.classList.contains('lit'), 'LED should be unlit while the output is low');
 });
+
+// The drawn row for one pin of the chip diagram.
+function pinRow(sandbox, number) {
+  const drawing = sandbox.document.getElementById('chip-view').children[0];
+  return drawing.children.filter((child) => child.dataset.pin === String(number))[0];
+}
+
+test('choosing a pin shows a balloon headed with its number and name, holding its explanation', () => {
+  const sandbox = loadPage();
+  const balloon = sandbox.document.getElementById('pin-balloon');
+  const title = sandbox.document.getElementById('pin-balloon-title');
+  const text = sandbox.document.getElementById('pin-balloon-text');
+  assert.equal(balloon.hidden, true, 'no balloon is shown when the page loads');
+
+  pinRow(sandbox, 2).dispatch('click');
+  assert.equal(balloon.hidden, false, 'choosing a pin shows the balloon');
+  assert.equal(title.textContent, 'Pin 2 (TRIG)');
+  assert.equal(text.textContent, sandbox.Chip.explain(2));
+
+  pinRow(sandbox, 6).dispatch('click');
+  assert.equal(title.textContent, 'Pin 6 (THRES)', 'choosing another pin switches the balloon');
+
+  pinRow(sandbox, 6).dispatch('click');
+  assert.equal(balloon.hidden, true, 'choosing the same pin again hides the balloon');
+});
