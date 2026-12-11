@@ -47,15 +47,20 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 - [x] 7.1 Red then green: test the internals derivation - threshold comparator trips above 2/3 Vcc, trigger comparator below 1/3 Vcc, flip-flop follows the output arc, discharge transistor conducts exactly during discharge; implement as pure functions
 - [ ] 7.2 Add the "See inside" toggle revealing comparators, SR flip-flop, and discharge transistor, state-colored per frame from 7.1's derivations; verify internals animate in sync with the cap trace at a slow frequency and hide when toggled off (manual)
 
-## 8. Audio feedback
+## 8. Current flow
 
-- [ ] 8.1 Red then green: test the audible clamp - below 20 Hz maps to 20, above 20 kHz maps to 20000, in-range values pass through; minimal implementation
-- [ ] 8.2 Implement `audio.js`: single OscillatorNode created on first unmute, muted by default, retuned via `setTargetAtTime` from the clamp; verify no sound on load, tone starts only after unmute, and pitch follows slider changes while the readout shows the unclamped value (manual)
+- [ ] 8.1 Red then green: test the current paths per phase - while the output is high, current flows from +V through R1 and R2 into C with nothing through pin 7; while the output is low, current flows out of C through R2 and pin 7 to ground with nothing from the supply; implement as a pure function
+- [ ] 8.2 Highlight the conducting path in `circuit.js` - wires plus direction arrows, marked per frame by the render loop; verify at a slow frequency the highlight switches direction in sync with the cap trace and the LED (manual)
 
-## 9. Integration and delivery
+## 9. Audio feedback
 
-- [ ] 9.1 Exercise the full page end to end (file:// and a served static copy): adjust all sliders across extremes, toggle see-inside, toggle audio, confirm no console errors; verify `node --test tests/` is fully green and each scenario in `specs/*/spec.md` is observably satisfied
-- [ ] 9.2 Update README with what the tool is, how to run it locally, how to run the tests (`node --test tests/`), and a GitHub Pages deployment note; verify instructions work as written
+- [ ] 9.1 Red then green: test the audible clamp - below 20 Hz maps to 20, above 20 kHz maps to 20000, in-range values pass through; minimal implementation
+- [ ] 9.2 Implement `audio.js`: single OscillatorNode created on first unmute, muted by default, retuned via `setTargetAtTime` from the clamp; verify no sound on load, tone starts only after unmute, and pitch follows slider changes while the readout shows the unclamped value (manual)
+
+## 10. Integration and delivery
+
+- [ ] 10.1 Exercise the full page end to end (file:// and a served static copy): adjust all sliders across extremes, toggle see-inside, toggle audio, confirm no console errors; verify `node --test tests/` is fully green and each scenario in `specs/*/spec.md` is observably satisfied
+- [ ] 10.2 Update README with what the tool is, how to run it locally, how to run the tests (`node --test tests/`), and a GitHub Pages deployment note; verify instructions work as written
 
 ## Workflow follow-up
 

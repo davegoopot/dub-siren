@@ -67,3 +67,14 @@ The system SHALL show the astable circuit being simulated: a wiring diagram in w
 #### Scenario: Reading the wiring list
 - **WHEN** the user reads the wiring list
 - **THEN** each entry names the pin it refers to by number and standard name, and every pin is either connected by an entry or explicitly described as left unconnected
+
+### Requirement: Current flow highlighting
+The system SHALL highlight the path of current flow around the timing network in the example circuit at each phase of the oscillation: into the capacitor while it charges, and out of the capacitor while it discharges.
+
+#### Scenario: Charging
+- **WHEN** the output is high and the capacitor is charging
+- **THEN** the diagram highlights the current path from the positive supply through R1 and R2 into the capacitor, with no current shown through pin 7
+
+#### Scenario: Discharging
+- **WHEN** the output is low and the capacitor is discharging
+- **THEN** the diagram highlights the current path out of the capacitor through R2 and pin 7 to ground, with no current shown from the supply
