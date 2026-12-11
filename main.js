@@ -32,6 +32,10 @@ var circuit = Circuit.mount(
   document.getElementById('circuit-steps')
 );
 
+// The audio tone, muted at load. The slider wiring retunes it; the toggle
+// button below controls the muting.
+var audio = SirenAudio.create();
+
 // Wiring: sliders -> live readouts and the example circuit's values. Every
 // 'input' event recomputes them from the current slider values; no restart,
 // no reset.
@@ -71,6 +75,7 @@ var circuit = Circuit.mount(
     circuit.setValues({ r1: shown.r1, r2: shown.r2, c: shown.c, vcc: '+' + shown.vcc });
     freqEl.textContent = Main.formatFrequency(Sim.frequency(si.r1, si.r2, si.c));
     dutyEl.textContent = Main.formatDuty(Sim.duty(si.r1, si.r2));
+    audio.setFrequency(Sim.frequency(si.r1, si.r2, si.c));
   }
 
   Object.keys(sliders).forEach(function (id) {
@@ -108,6 +113,19 @@ var chip = Chip.mount(document.getElementById('chip-view'));
   var seeInside = document.getElementById('see-inside');
   seeInside.addEventListener('change', function () {
     chip.setSeeInside(seeInside.checked);
+  });
+})();
+
+// Sound: muted at load. The first click unmutes and creates the oscillator
+// (a user gesture is required to start audio); the tone tracks the sliders.
+(function audioView() {
+  var button = document.getElementById('audio-toggle');
+
+  button.addEventListener('click', function () {
+    audio.setMuted(!audio.isMuted());
+    var muted = audio.isMuted();
+    button.textContent = muted ? 'Sound off' : 'Sound on';
+    button.setAttribute('aria-pressed', muted ? 'false' : 'true');
   });
 })();
 
