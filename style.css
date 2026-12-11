@@ -184,6 +184,12 @@ button[aria-pressed="true"] {
   font-size: 0.95rem;
 }
 .circuit-steps li { margin-bottom: 0.3rem; }
+
+/* Current flow highlighting: one overlay per phase, switched per frame */
+.flow { display: none; }
+.flow.shown { display: block; }
+.flow-wire { stroke: #ffb020; stroke-width: 2.2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.flow-arrow { fill: #ffb020; }
 .placeholder { color: var(--muted); font-style: italic; margin: 0; }
 .led-row {
   display: flex;

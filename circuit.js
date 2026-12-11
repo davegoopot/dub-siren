@@ -195,6 +195,69 @@ Circuit.mount = function (container, list) {
     x: BLOCK.x + BLOCK.w + PIN.w + 8, y: RIGHT[5] + 3.5, class: 'pin-label',
   }, 'not connected'));
 
+  // Current flow highlighting: one overlay per phase, in the style of the
+  // see-inside blocks. The overlay traces the conducting path
+  // (Circuit.currentPath) over the wires, with arrows for direction:
+  // down through R1, R2 and C while charging; out of C, up through R2 and
+  // into pin 7, through the chip from pin 1 to 0 V, and back up into the
+  // capacitor's bottom plate while discharging.
+  function arrowPoints(x, y, dir) {
+    const W = 3.4, B = 3, T = 4; // half width, base offset, tip offset
+    const pts = {
+      down: [[x - W, y - B], [x + W, y - B], [x, y + T]],
+      up: [[x - W, y + B], [x + W, y + B], [x, y - T]],
+      right: [[x - B, y - W], [x - B, y + W], [x + T, y]],
+      left: [[x + B, y - W], [x + B, y + W], [x - T, y]],
+    };
+    return pts[dir].map(function (p) { return p.join(','); }).join(' ');
+  }
+
+  function flowGroup(polylines, arrows) {
+    const g = el('g', { class: 'flow' });
+    polylines.forEach(function (pts) {
+      g.appendChild(el('polyline', {
+        points: pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' '),
+        class: 'flow-wire',
+      }));
+    });
+    arrows.forEach(function (arrow) {
+      g.appendChild(el('polygon', {
+        points: arrowPoints(arrow[0], arrow[1], arrow[2]),
+        class: 'flow-arrow',
+      }));
+    });
+    return g;
+  }
+
+  const chargeFlow = flowGroup(
+    [
+      [[X, TOP, X, 182]], // the supply down through R1 and R2 into the capacitor
+      [[X, 190, X, BOTTOM]], // out of the capacitor down to the 0 V rail
+    ],
+    [
+      [X, 39, 'down'], // below the supply rail, above R1
+      [X, 94, 'down'], // between R1 and R2, past the pin 7 junction
+      [X, 165, 'down'], // between the pin 6 junction and the capacitor
+      [X, 220, 'down'], // between the capacitor and the 0 V rail
+    ]
+  );
+  const dischargeFlow = flowGroup(
+    [
+      [[X, 182, X, 92, BLOCK.x, 92]], // out of C, up through R2, into pin 7
+      [[200, BLOCK.y + BLOCK.h, 200, BOTTOM, X, BOTTOM, X, 190]], // pin 1 to 0 V, back into C
+    ],
+    [
+      [X, 165, 'up'], // out of the capacitor, towards R2
+      [X, 94, 'up'], // through R2, towards the pin 7 junction
+      [105, 92, 'right'], // along the junction into pin 7
+      [200, 240, 'down'], // out of pin 1, towards the 0 V rail
+      [130, BOTTOM, 'left'], // along the 0 V rail
+      [X, 220, 'up'], // back up into the capacitor's bottom plate
+    ]
+  );
+  svg.appendChild(chargeFlow);
+  svg.appendChild(dischargeFlow);
+
   container.textContent = '';
   container.appendChild(svg);
 
@@ -210,6 +273,12 @@ Circuit.mount = function (container, list) {
       Object.keys(shown).forEach(function (key) {
         if (values[key]) values[key].textContent = shown[key];
       });
+    },
+    // Show the conducting path for one phase, per frame from the render
+    // loop. `out` is the simulation's output state: 1 charging, 0 discharging.
+    setPhase: function (out) {
+      chargeFlow.classList[out ? 'add' : 'remove']('shown');
+      dischargeFlow.classList[out ? 'remove' : 'add']('shown');
     },
   };
 };

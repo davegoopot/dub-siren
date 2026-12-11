@@ -24,6 +24,14 @@ Main.formatDuty = function (d) {
   return (d * 100).toFixed(1) + '%';
 };
 
+// The example circuit view, drawn once. The slider wiring and the render
+// loop both use it: setValues follows the sliders, setPhase follows the
+// simulation each frame.
+var circuit = Circuit.mount(
+  document.getElementById('circuit-view'),
+  document.getElementById('circuit-steps')
+);
+
 // Wiring: sliders -> live readouts and the example circuit's values. Every
 // 'input' event recomputes them from the current slider values; no restart,
 // no reset.
@@ -42,11 +50,6 @@ Main.formatDuty = function (d) {
   };
   var freqEl = document.getElementById('freq-readout');
   var dutyEl = document.getElementById('duty-readout');
-  // The example circuit diagram shows the same values as the sliders
-  var circuit = Circuit.mount(
-    document.getElementById('circuit-view'),
-    document.getElementById('circuit-steps')
-  );
 
   function readSliderValues() {
     return {
@@ -156,6 +159,8 @@ var chip = Chip.mount(document.getElementById('chip-view'));
     else led.classList.remove('lit');
     // The internal blocks track the same instant the scope draws
     chip.setInternals(Chip.internals(s.vc, p.vcc, s.out));
+    // So does the current-flow highlight in the example circuit
+    circuit.setPhase(s.out);
     var windowS = Scope.windowSeconds(Sim.frequency(p.r1, p.r2, p.c), PERIODS_SHOWN);
     Scope.draw(ctx, sim, simNow, { rect: rect, windowS: windowS, vcc: p.vcc });
 
