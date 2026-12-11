@@ -50,7 +50,7 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 ## 8. Current flow
 
 - [x] 8.1 Red then green: test the current paths per phase - while the output is high, current flows from +V through R1 and R2 into C with nothing through pin 7; while the output is low, current flows out of C through R2 and pin 7 to ground with nothing from the supply; implement as a pure function
-- [ ] 8.2 Highlight the conducting path in `circuit.js` - wires plus direction arrows, marked per frame by the render loop; verify at a slow frequency the highlight switches direction in sync with the cap trace and the LED (manual)
+- [x] 8.2 Highlight the conducting path in `circuit.js` - wires plus direction arrows, marked per frame by the render loop; verify at a slow frequency the highlight switches direction in sync with the cap trace and the LED (manual)
 
 ## 9. Audio feedback
 
