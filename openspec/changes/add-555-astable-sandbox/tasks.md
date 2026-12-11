@@ -45,7 +45,7 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 ## 7. See-inside view
 
 - [x] 7.1 Red then green: test the internals derivation - threshold comparator trips above 2/3 Vcc, trigger comparator below 1/3 Vcc, flip-flop follows the output arc, discharge transistor conducts exactly during discharge; implement as pure functions
-- [ ] 7.2 Add the "See inside" toggle revealing comparators, SR flip-flop, and discharge transistor, state-colored per frame from 7.1's derivations; verify internals animate in sync with the cap trace at a slow frequency and hide when toggled off (manual)
+- [x] 7.2 Add the "See inside" toggle revealing comparators, SR flip-flop, and discharge transistor, state-colored per frame from 7.1's derivations; verify internals animate in sync with the cap trace at a slow frequency and hide when toggled off (manual)
 
 ## 8. Current flow
 
