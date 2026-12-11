@@ -54,7 +54,7 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 
 ## 9. Audio feedback
 
-- [ ] 9.1 Red then green: test the audible clamp - below 20 Hz maps to 20, above 20 kHz maps to 20000, in-range values pass through; minimal implementation
+- [x] 9.1 Red then green: test the audible clamp - below 20 Hz maps to 20, above 20 kHz maps to 20000, in-range values pass through; minimal implementation
 - [ ] 9.2 Implement `audio.js`: single OscillatorNode created on first unmute, muted by default, retuned via `setTargetAtTime` from the clamp; verify no sound on load, tone starts only after unmute, and pitch follows slider changes while the readout shows the unclamped value (manual)
 
 ## 10. Integration and delivery
