@@ -60,8 +60,8 @@ Every behavior below is built one red-green-refactor cycle at a time: write the 
 
 ## 10. Integration and delivery
 
-- [ ] 10.1 Exercise the full page end to end (file:// and a served static copy): adjust all sliders across extremes, toggle see-inside, toggle audio, confirm no console errors; verify `node --test tests/` is fully green and each scenario in `specs/*/spec.md` is observably satisfied
-- [ ] 10.2 Update README with what the tool is, how to run it locally, how to run the tests (`node --test tests/`), and a GitHub Pages deployment note; verify instructions work as written
+- [x] 10.1 Exercise the full page end to end (file:// and a served static copy): adjust all sliders across extremes, toggle see-inside, toggle audio, confirm no console errors; verify `node --test tests/` is fully green and each scenario in `specs/*/spec.md` is observably satisfied
+- [x] 10.2 Update README with what the tool is, how to run it locally, how to run the tests (`node --test tests/`), and a GitHub Pages deployment note; verify instructions work as written
 
 ## Workflow follow-up
 
